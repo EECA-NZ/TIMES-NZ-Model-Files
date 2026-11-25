@@ -39,7 +39,14 @@ def test_build_energy_commodities_includes_generic_sectoral_and_distribution_cod
 
     result = build_energy_commodities(fuels, sectors)
 
-    assert set(result["Commodity"]) >= {"ELC", "INDELC", "ELCDD"}
+    assert set(result["Commodity"]) >= {
+        "ELC",
+        "INDELC",
+        "ELCDD",
+        "TRA_CHG_LPV",
+        "TRA_CHG_FREIGHT",
+        "TRA_CHG_BUS",
+    }
     assert result.loc[result["Commodity"] == "ELC", "Fuel"].item() == "Electricity"
     classifications = result.set_index("Commodity")["Renewable"]
     assert classifications[["ELC", "INDELC", "ELCDD", "ELCHV"]].eq("Electricity").all()
