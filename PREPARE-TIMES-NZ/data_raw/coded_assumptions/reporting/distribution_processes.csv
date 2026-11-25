@@ -6,3 +6,6 @@ LNGPORTSTD,LNG Ports,LNG,Distribution
 TB_COA_NI_SI_01,,Coal,IRE
 TB_ELC_NI_SI_01,,Electricity,IRE
 TU_LPG_NI_SI_01,,LPG,IRE
+FTE_TRA_CHG_LPV,Transport,Electricity,Distribution
+FTE_TRA_CHG_FREIGHT,Transport,Electricity,Distribution
+FTE_TRA_CHG_BUS,Transport,Electricity,Distribution

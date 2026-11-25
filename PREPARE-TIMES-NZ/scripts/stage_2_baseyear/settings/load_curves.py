@@ -1,47 +1,28 @@
-"""
-We have explicitly set our load curves to always peak at 6pm for every season.
-This isn't perfect, but is quite close.
+"""Prepare national load curves, year fractions, and RBS demand profiles.
 
-This script:
-
-1) Creates base_year load curves using base year GXP data, mapping this to islands.
-   These load curves will be applied to the total base year electricity demand for
-   every sector.
-
-   (This was the TIMES 2.0 method.)
-   We are calibrating our load curves to total demand rather than representing each sector.
-
-2) Identifies residential GXPs and uses 2023 residential GXP demand per timeslice.
-   This is only for forming COM_FR for residential demand. We do NOT adjust these
-   per island. We will maintain these residential shares.
-Potential additional features (not yet implemented):
-
-
-1) Load RBS data to distinguish residential load curves more fully.
-   These should be based on the base year, but distinguish commodities per timeslice.
-
-   This would allow for:
-     a) Better representation of how reducing space heating demand affects peaks.
-     b) Assessment of shape impact when changing demand by commodity
-        (e.g. increased cooling).
-
-   Since we don't currently project different residential commodities at different
-   rates, b) is currently irrelevant—but a) is useful.
-
-Outputs:
-
-- base_year_load_curves (could also just generate curves by year and filter later)
-- load_curves_residential
-- yrfr
-
-Potential checking outputs:
-
-- base_year peak (by applying load curves to total demand)—
-  this shows the 6GW peak load we're representing.
+National GXP data calibrates base-year electricity demand by island. RBS data
+provides residential end-use curves and road charging curves with assumed limits
+on additional shifting to night. Outputs are written to settings/load_curves.
 """
 
+import pandas as pd
+from prepare_times_nz.stage_0.stage_0_settings import BASE_YEAR
 from prepare_times_nz.stage_2.load_curves import national_curves, residential_curves
+from prepare_times_nz.stage_2.load_curves.transport_curves import (
+    prepare_transport_curves,
+)
+from prepare_times_nz.utilities.filepaths import ASSUMPTIONS, STAGE_1_DATA, STAGE_2_DATA
+from prepare_times_nz.utilities.timeslices import get_hour_to_time_map
 
 if __name__ == "__main__":
     national_curves.main()
     residential_curves.main()
+    curve_dir = STAGE_2_DATA / "settings/load_curves"
+    transport = prepare_transport_curves(
+        pd.read_parquet(STAGE_1_DATA / "res_baseline/power_demand_by_tou.parquet"),
+        pd.read_csv(curve_dir / "yrfr.csv"),
+        pd.read_csv(ASSUMPTIONS / "transport_demand/charging_curves.csv"),
+        BASE_YEAR,
+        get_hour_to_time_map(),
+    )
+    transport.to_csv(curve_dir / "transport_curves.csv", index=False)

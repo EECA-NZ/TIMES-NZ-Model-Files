@@ -163,6 +163,7 @@ CONCORDANCE_INPUTS = _files_in_path(CONCORDANCES)
 # Raw data input to stage 1
 
 STAGE_1_INPUTS: dict[str, list[Path]] = {
+    "extract_rbs_data": _files_in_path(DATA_RAW / "external_data/res_baseline_study"),
     "extract_ea_data": _files_in_path(DATA_RAW / "external_data/electricity_authority"),
     "extract_eeud": _files_in_path(DATA_RAW / "eeca_data/eeud"),
     "extract_gic_data": _files_in_path(DATA_RAW / "external_data/gic"),
@@ -212,7 +213,7 @@ STAGE_1: dict[str, list[str]] = {
         "mbie/contingent_reserves.csv",
     ],
     "extract_nrel_data": ["nrel/future_electricity_costs.csv"],
-    "extract_rbs_data": ["rbs/power_demand_by_tou.parquet.csv"],
+    "extract_rbs_data": ["res_baseline/power_demand_by_tou.parquet"],
     "extract_snz_data": ["statsnz/cpi.csv", "statsnz/cgpi.csv"],
     "extract_gic_data": ["gic/gic_production_consumption.csv"],
     "extract_mvr_fleet_data": ["fleet_vkt_pj/vehicle_counts_2023.csv"],
@@ -251,7 +252,10 @@ STAGE_2: dict[str, list[str]] = {
     "baseyear_ag_forest_fish_demand": [
         "ag_forest_fish/baseyear_ag_forest_fish_demand.csv"
     ],
-    "settings/load_curves": ["settings/load_curves/base_year_load_curve.csv"],
+    "settings/load_curves": [
+        "settings/load_curves/base_year_load_curve.csv",
+        "settings/load_curves/transport_curves.csv",
+    ],
 }
 
 # Stage-3: scenario and subres files
@@ -323,7 +327,13 @@ STAGE_4: dict[str, list[str]] = {
     # scenario files
     "create_standard_scenarios": ["scen_carbon_prices/carbon_price_steady.csv"],
     "create_dem_proj_files": ["scen_demand/driver_allocations.csv"],
-    "create_load_curves": ["scen_com_fr/com_fr_industry.csv"],
+    "create_load_curves": [
+        "scen_com_fr/com_fr_industry.csv",
+        "scen_com_fr/charging_commodities.csv",
+        "scen_com_fr/charging_processes.csv",
+        "scen_com_fr/charging_parameters.csv",
+        "scen_com_fr/charging_bounds.csv",
+    ],
 }
 
 # Stage-5: final Excel workbooks.
@@ -394,10 +404,20 @@ def task_stage_2_baseyear() -> Iterator[dict]:
     """Stage-2: build calibrated base-year datasets."""
     for stem, rel_outs in STAGE_2.items():
         script = STAGE_2_SCRIPTS / f"{stem}.py"
+        charging_inputs = (
+            [
+                PREP_LOCATION
+                / "src/prepare_times_nz/stage_2/load_curves/transport_curves.py",
+                DATA_RAW / "user_config/settings/time_of_day_types.csv",
+            ]
+            if stem == "settings/load_curves"
+            else []
+        )
         yield {
             "name": stem,
             "actions": [_run(str(script))],
             "file_dep": [script]
+            + charging_inputs
             + _files_in_stage(S1_DIR)
             + ASSUMPTION_INPUTS
             + CONCORDANCE_INPUTS,
@@ -469,6 +489,20 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
     """Stage-4: assemble VEDA-ready CSV bundles."""
     for stem, rel_outs in STAGE_4.items():
         script = STAGE_4_SCRIPTS / f"{stem}.py"
+        charging_inputs = (
+            [PREP_LOCATION / "src/prepare_times_nz/stage_4/transport_charging.py"]
+            if stem
+            in {
+                "create_load_curves",
+                "create_baseyear_demand_files",
+                "create_newtechs_tra_files",
+            }
+            else []
+        )
+        if stem == "create_baseyear_demand_files":
+            charging_inputs.append(
+                PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/transport.py"
+            )
         stage_1_deps = [
             _intermediate_out(p, S1_DIR) for p in STAGE_4_DEPS.get(stem, [])
         ]
@@ -476,6 +510,7 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
             "name": stem,
             "actions": [_run(str(script))],
             "file_dep": [script]
+            + charging_inputs
             + stage_1_deps
             + _files_in_stage(S3_DIR)
             + _files_in_stage(S2_DIR)
@@ -555,6 +590,8 @@ def task_postprocessing_metadata() -> dict:
         _intermediate_out("settings/load_curves/yrfr.csv", S2_DIR),
         CONFIG_DIR / "SysSettings.toml",
         ASSUMPTIONS / "reporting/demand_flex_processes.csv",
+        _intermediate_out("scen_com_fr/charging_commodities.csv", S4_DIR),
+        _intermediate_out("scen_com_fr/charging_processes.csv", S4_DIR),
         CONFIG_META_CSV,
     ]
     return {
@@ -589,6 +626,7 @@ def task_postprocessing_metadata() -> dict:
             "stage_2_baseyear:baseyear_residential_demand",
             "stage_2_baseyear:baseyear_ag_forest_fish_demand",
             "stage_4_veda_csvs:create_baseyear_demand_files",
+            "stage_4_veda_csvs:create_load_curves",
             "stage_4_veda_csvs:create_newtechs_tra_files",
             "stage_4_veda_csvs:create_newtechs_com_files",
             "stage_4_veda_csvs:create_newtechs_agr_files",

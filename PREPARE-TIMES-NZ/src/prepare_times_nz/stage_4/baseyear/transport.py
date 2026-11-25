@@ -9,6 +9,7 @@ from typing import Sequence
 
 import numpy as np
 import pandas as pd
+from prepare_times_nz.stage_4.transport_charging import route_transport_charging
 from prepare_times_nz.utilities.data_in_out import _save_data
 from prepare_times_nz.utilities.filepaths import (
     STAGE_2_DATA,
@@ -880,7 +881,7 @@ def main() -> None:
         (commodity_df, "tra_commodity_definitions.csv"),
         (process_df, "tra_process_definitions.csv"),
         (fuel_process_parameters_df, "tra_fuel_process_parameters.csv"),
-        (process_parameters_df, "tra_process_parameters.csv"),
+        (route_transport_charging(process_parameters_df), "tra_process_parameters.csv"),
         (process_parameters2_df, "tra_process_parameters2.csv"),
         (emission_factors, "tra_emission_factors.csv"),
     ]

@@ -16,12 +16,10 @@ from prepare_times_nz.stage_4.baseyear.transport import (
     create_process_df,
     create_process_parameters_df,
 )
+from prepare_times_nz.stage_4.transport_charging import route_transport_charging
 
 # Third party imports
-from prepare_times_nz.utilities.filepaths import (
-    STAGE_3_DATA,
-    STAGE_4_DATA,
-)
+from prepare_times_nz.utilities.filepaths import STAGE_3_DATA, STAGE_4_DATA
 
 # Constants for file paths
 
@@ -645,6 +643,7 @@ def main() -> None:
             "Share",
         ]
     )
+    df = route_transport_charging(df)
     df_standard_cost_curve = df[df["SCENARIO"] == "Steady"].drop(columns="SCENARIO")
     df_advanced_cost_curve = df[df["SCENARIO"] == "Shift"].drop(columns="SCENARIO")
 
