@@ -2,6 +2,7 @@ Code,Label
 ELC_*,All electricity
 RES*COA*,Residential coal
 RES*WOD*,Residential wood
+RES*GEO*,Residential geothermal (ground source heat pump)
 T_F*PET*,Light petrol trucks
 T_P_B*PET*,Petrol buses
 T_P_B*LPG*,LPG buses
