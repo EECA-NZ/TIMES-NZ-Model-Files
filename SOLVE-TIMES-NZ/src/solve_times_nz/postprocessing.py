@@ -380,7 +380,6 @@ def technology_capacity(results: pd.DataFrame, metadata_dir: Path) -> pd.DataFra
             "Variable",
             "ProcessGroup",
             "Process",
-            "CommodityOut",
             "Period",
             "Region",
             "Vintage",

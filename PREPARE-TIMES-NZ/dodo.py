@@ -569,6 +569,7 @@ def task_postprocessing_metadata() -> dict:
         ],
         "targets": [
             metadata_dir / "demand_processes.csv",
+            metadata_dir / "demand_process_outputs.csv",
             metadata_dir / "demand_commodities.csv",
             metadata_dir / "energy_commodities.csv",
             metadata_dir / "distribution_processes.csv",
