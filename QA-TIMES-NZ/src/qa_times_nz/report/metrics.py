@@ -107,6 +107,7 @@ PAGES = {
     "oil-and-gas": (
         "Oil and gas",
         [
+            Subheader("Natural gas"),
             MetricSpec(
                 "gas-demand-total",
                 "Total final natural gas demand",
@@ -137,6 +138,7 @@ PAGES = {
                 "Supply source",
                 "PJ",
             ),
+            Subheader("Diesel"),
             MetricSpec(
                 "diesel-demand-total",
                 "Total diesel demand",
@@ -161,6 +163,7 @@ PAGES = {
                 "PJ",
                 {"Fuel": "Diesel"},
             ),
+            Subheader("Petrol"),
             MetricSpec(
                 "petrol-demand-total",
                 "Total petrol demand",
