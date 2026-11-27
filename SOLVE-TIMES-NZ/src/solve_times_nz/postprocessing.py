@@ -561,6 +561,10 @@ def emissions(results: pd.DataFrame, metadata_dir: Path) -> pd.DataFrame:
     result = result.merge(commodities, on="Commodity", how="inner").merge(
         processes, on="Process", how="left"
     )
+    # International transport is excluded to match the v308 emissions scope.
+    result = result[
+        ~result["EndUse"].isin(["International Aviation", "International Shipping"])
+    ]
     result["Unit"] = "kt CO2e"
     return result.rename(columns={"PV": "Value"})
 

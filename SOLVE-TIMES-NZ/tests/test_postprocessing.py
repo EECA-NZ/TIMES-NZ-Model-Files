@@ -618,3 +618,28 @@ def test_demand_flex_flows_publish_legacy_labels(tmp_path):
             "Value": 0.6,
         },
     ]
+
+
+def test_emissions_exclude_international_transport(tmp_path):
+    pd.DataFrame(
+        {"Commodity": ["TRACO2"], "CommodityGroup": ["Energy Emissions"]}
+    ).to_csv(tmp_path / "emissions_commodities.csv", index=False)
+    pd.DataFrame(
+        {
+            "Process": ["T_DOM", "T_INT"],
+            "EndUse": ["Domestic Aviation", "International Aviation"],
+            "Sector": ["Air Transport"] * 2,
+        }
+    ).to_csv(tmp_path / "demand_processes.csv", index=False)
+    for name in ("electricity_generation_processes", "primary_production_processes"):
+        pd.DataFrame({"Process": []}).to_csv(tmp_path / f"{name}.csv", index=False)
+    results = pd.DataFrame(
+        {
+            "Attribute": ["VAR_FOut"] * 2,
+            "Process": ["T_DOM", "T_INT"],
+            "Commodity": ["TRACO2"] * 2,
+            "PV": [1.0, 5.0],
+        }
+    )
+    result = postprocessing.emissions(results, tmp_path)
+    assert result["Process"].tolist() == ["T_DOM"]
