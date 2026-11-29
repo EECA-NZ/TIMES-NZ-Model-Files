@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from prepare_times_nz.stage_2.common.align_eeud_sectors import GROUP_COLS
 from prepare_times_nz.utilities.energy_balance import get_balance_value, select_gross_pj
 
 # shortcut: sector lists are hardcoded, update if the EEUD sector mapping changes.
@@ -37,21 +38,7 @@ SECTOR_KEY = {
     "Horticulture (Outdoor)": "Horticulture",
     "Livestock Farming": "Livestock",
 }
-OUTPUT_COLUMNS = [
-    "SectorGroup",
-    "Sector",
-    "SectorANZSIC",
-    "FuelGroup",
-    "Fuel",
-    "TechnologyGroup",
-    "Technology",
-    "EnduseGroup",
-    "EndUse",
-    "Transport",
-    "Year",
-    "Unit",
-    "Value",
-]
+OUTPUT_COLUMNS = [*GROUP_COLS, "Value"]
 
 
 def irrigation_shares(areas: pd.DataFrame) -> dict[str, float]:
