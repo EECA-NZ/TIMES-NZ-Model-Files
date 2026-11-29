@@ -31,12 +31,23 @@ Expenditure data were available from both recent sources (post-2018) and older s
 
 The resulting bottom-up estimates are reconciled with EEUD Non-Dairy Agriculture data. This ensures consistency at the aggregate level while allowing for greater resolution in the distribution of energy use across farm activities.
 
+The bottom-up estimates are only used to set ratios (`non_dairy_farm_energy_estimates.csv`): Livestock takes 67% of mobile diesel and 53% of lighting electricity, and Horticulture takes the remainder. The ratios are applied to the EEUD Non-Dairy Agriculture totals, so the EEUD sets the energy totals and the estimates only set the split.
+
+### Non-Dairy Agriculture patch
+
+The EEUD does not separate Livestock Farming from Outdoor Horticulture, so the EEUD Non-Dairy Agriculture rows are replaced. For each EEUD sector and fuel:
+
+1. **Target total.** Diesel and electricity are reconciled to the MBIE Energy Balance. The target is the MBIE total for that sector group (Agriculture; Fishing; Forestry and Logging) minus the EEUD values of the other EEUD sectors in the same group (for Agriculture: Dairy Cattle Farming and Indoor Cropping). Other fuels (petrol, LPG) are taken directly from the EEUD.
+2. **End-use shares.** The target is spread over the EEUD end uses in proportion to the EEUD values.
+3. **Mapping and splitting.** Each end use is mapped to a TIMES-NZ sector, technology and end use using `non_dairy_patch_rows.csv`. The `SplitMethod` column sets how a row is divided between Livestock Farming and Horticulture (Outdoor): `none` (all to one sector), `bottom_up` (the ratios above) or `irrigation_area` (irrigated area shares, below).
+
+
 [^ag_production_statistics]: Stats NZ | [Agricultural production statistics (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.stats.govt.nz%2Fassets%2FUploads%2FAgricultural-production-statistics%2FAgricultural-production-statistics-Year-to-June-2024-final%2FDownload-data%2Fagricultural-production-statistics-year-to-june-2024-final.xlsx)
 
 
 ### Irrigation 
 
-Irrigation was included in the EEUD for dairy farming but not for other livestock farming and outdoor horticulture and arable farming. Irrigation application areas were obtained from Irrigation NZ[^inz_data] where the relative irrigation land use proportions for livestock farming, and outdoor horticulture and arable farming were multiplied by the energy use for pumping and motive power stationary in EEUD Non-Dairy Agriculture after reconciliation with MBIE electricity data. This assumes that the irrigation intensity (energy use per hectare) is constant throughout all sub-sectors. We would expect this to be suitable for pastoral livestock production because the irrigation requirement is similar for dairy pastures and, for arable and vegetable production as most irrigation systems such as for cereal growing have similar requirements to pasture. 
+Irrigation was included in the EEUD for dairy farming but not for other livestock farming and outdoor horticulture and arable farming. Irrigation application areas by region and land use were obtained from Irrigation NZ[^inz_data] (`data_raw/external_data/irrigation_nz`). Area for each land use is the sum over regions of irrigated area multiplied by the land use share. Sheep and beef land is allocated to livestock farming, and all land uses other than dairy and sheep and beef (fruit, vegetables, arable, grapes, other) to outdoor horticulture and arable farming. Normalised over these two sub-sectors, livestock farming has 47% and horticulture 53% of non-dairy irrigated area. These shares were multiplied by the energy use for pumping and motive power stationary in EEUD Non-Dairy Agriculture after reconciliation with MBIE electricity data. This assumes that the irrigation intensity (energy use per hectare) is constant throughout all sub-sectors. We would expect this to be suitable for pastoral livestock production because the irrigation requirement is similar for dairy pastures and, for arable and vegetable production as most irrigation systems such as for cereal growing have similar requirements to pasture. 
 
 
 
@@ -61,7 +72,7 @@ Other Agriculture,EEUD and MBIE reconciliation,"EEUD, MBIE"
 [^eeud]: EECA | [EEUD](https://www.eeca.govt.nz/insights/data-tools/energy-end-use-database/)
 [^mbie_energy_balance]: MBIE | [Energy balance tables (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.mbie.govt.nz%2Fassets%2FData-Files%2FEnergy%2Fnz-energy-quarterly-and-energy-in-nz%2Fenergy-balance-tables.xlsx)
 
-[^inz_data]: Irrigation NZ | [Electricity price review submission](https://www.mbie.govt.nz/dmsdocument/4869-irrigation-new-zealand-submission-electricity-price-review-options-paper-pdf#:~:text=On%20a%20national%20basis%20it,network%20infrastructure%20and%20seasonal%20load), [2015 Industry snapshot](https://www.irrigationnz.co.nz/Attachment?Action=Download&Attachment_id=191)
+[^inz_data]: Irrigation NZ | [2015 Industry snapshot](https://www.irrigationnz.co.nz/Attachment?Action=Download&Attachment_id=191) (irrigated area data in the pipeline). The original workbook also cited a Ministry for the Environment page; which source supplies the land use shares is not recorded. Other source: [Electricity price review submission](https://www.mbie.govt.nz/dmsdocument/4869-irrigation-new-zealand-submission-electricity-price-review-options-paper-pdf#:~:text=On%20a%20national%20basis%20it,network%20infrastructure%20and%20seasonal%20load), [2015 Industry snapshot](https://www.irrigationnz.co.nz/Attachment?Action=Download&Attachment_id=191)
 
 [^beef_and_lamb]: Beef and Lamb NZ | [Sheep and Beef Farm Survey (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fbeeflambnz.com%2Fknowledge-hub%2Fspreadsheet%2Fnz-class-9-nz-all-classes.xlsx)
 [^mpi_hort]: MPI | Various datasets: [Marlborough Vineyard Monitoring Report (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.mpi.govt.nz%2Fdmsdocument%2F65619-2024-Marlborough-vineyard-monitoring-report-data), [Canterbury arable cropping model (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.mpi.govt.nz%2Fdmsdocument%2F1591-Key-parameters-financial-results-and-budget-for-the-Canterbury-arable-cropping-model), [Hawke's bay pipfruit orcharde model profitability trends (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.mpi.govt.nz%2Fdmsdocument%2F1589-Hawkes-Bay-pipfruit-orchard-model-profitability-trends), [Bay of Plenty kiwifruit orchard model (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.mpi.govt.nz%2Fdmsdocument%2F1592-Key-parameters-financial-results-and-budget-for-the-Bay-of-Plenty-kiwifruit-orchard-model)
