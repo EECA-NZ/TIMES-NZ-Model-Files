@@ -3,8 +3,8 @@
 Creates and serves named TIMES-NZ release artefacts. Releases are local
 data and belong in the ignored `releases/` directory. Every Parquet below a
 release directory is part of that release, including raw solver results.
-Prepared CSV tables under `summaries/` are also packaged and included in the
-Explorer's full-results download.
+The Explorer's "Download full extract (.zip)" option zips the whole release
+directory as stored (no conversion).
 
 Result roots share SOLVE's processed layout: `raw_results.parquet` at the root,
 `labelled/` for labelled Parquets, and `summaries/` for summary CSVs when

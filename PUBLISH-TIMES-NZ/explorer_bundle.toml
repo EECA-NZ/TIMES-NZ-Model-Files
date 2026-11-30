@@ -1,6 +1,6 @@
 # define the bundle used by the app 
 
-release = "v3.0.9-standard"
+release = "v308"
 
 [column_value_mappings.Region]
 NI = "North Island"

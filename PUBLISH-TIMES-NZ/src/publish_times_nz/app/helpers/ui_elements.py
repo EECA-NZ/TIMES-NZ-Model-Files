@@ -47,6 +47,13 @@ def chart_download_dropdown(chart_id):
                     class_="dropdown-item",
                 )
             ),
+            ui.tags.li(
+                ui.download_link(
+                    f"{chart_id}_full_extract_download",
+                    "Download full extract (.zip)",
+                    class_="dropdown-item",
+                )
+            ),
             class_="dropdown-menu dropdown-menu-end",
             **{"aria-labelledby": menu_button_id},
         ),

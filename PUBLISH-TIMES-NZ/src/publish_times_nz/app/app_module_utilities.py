@@ -1,6 +1,5 @@
 """
 Server functions just to serve the markdown for various info buttons
-and other downloads
 
 Note that we do need to ensure all the button ids link correctly to
 relevant spots in the UI
@@ -9,11 +8,9 @@ Loads in all the markdown as objects for reactives to pull from
 """
 
 # Libraries
-from shiny import reactive, render, ui
+from shiny import reactive, ui
 
-from publish_times_nz.app_config import configured_bundle
 from publish_times_nz.utilities.filepaths import ASSETS
-from publish_times_nz.utilities.output_packaging import build_outputs_zip_bytes
 
 # Load markdown inputs
 
@@ -60,8 +57,3 @@ def info_server(inputs, outputs, session):
     attach_info("info_ems", info_ems_doc, "Emissions")
     attach_info("info_dem", info_dem_doc, "Energy demand")
     attach_info("info_esd", info_esd_doc, "Energy service demand")
-
-    # full results download zip
-    @render.download(filename="times_nz_3_wip_all_results.zip")
-    def all_results_zip():
-        yield build_outputs_zip_bytes(configured_bundle().result_files)

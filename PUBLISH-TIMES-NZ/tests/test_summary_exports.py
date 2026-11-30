@@ -10,7 +10,7 @@ import pytest
 from publish_times_nz.cli import main
 from publish_times_nz.release_bundle import ReleaseBundle
 from publish_times_nz.reporting import export_summaries, read_summary_csv
-from publish_times_nz.utilities.output_packaging import build_outputs_zip_bytes
+from publish_times_nz.utilities.output_packaging import iter_release_zip
 
 
 def bundle(root):
@@ -128,22 +128,20 @@ def test_summary_csv_rejects_invalid_fields(tmp_path, contents):
         read_summary_csv(source)
 
 
-def test_full_results_download_includes_summary_csvs_without_name_collisions(
-    tmp_path, monkeypatch
-):
+def test_release_zip_contains_every_file_unchanged(tmp_path):
     source = bundle(tmp_path / "release")
     (source.path / "labelled").mkdir()
     pd.DataFrame({"Scenario": ["s"], "Value": [9.0]}).to_parquet(
         source.path / "labelled/demand.parquet", index=False
     )
-    monkeypatch.setattr(
-        "publish_times_nz.utilities.value_mappings.load_column_value_mappings",
-        lambda: {"Scenario": {"s": "Steady", "t": "Shift"}},
-    )
-    with zipfile.ZipFile(
-        io.BytesIO(build_outputs_zip_bytes(source.result_files))
-    ) as archive:
-        assert set(archive.namelist()) == {"demand.csv", "summaries/demand/demand.csv"}
-        summary = pd.read_csv(io.BytesIO(archive.read("summaries/demand/demand.csv")))
-    assert summary.Scenario.tolist() == ["Steady", "Shift"]
-    assert summary.Value.tolist() == [1.2, 3.4]
+    (source.path / "release-manifest.json").write_text("{}")
+    with zipfile.ZipFile(io.BytesIO(b"".join(iter_release_zip(source.path)))) as z:
+        assert set(z.namelist()) == {
+            "release/labelled/demand.parquet",
+            "release/release-manifest.json",
+            "release/summaries/demand/demand.csv",
+        }
+        assert (
+            z.read("release/summaries/demand/demand.csv")
+            == (source.path / "summaries/demand/demand.csv").read_bytes()
+        )

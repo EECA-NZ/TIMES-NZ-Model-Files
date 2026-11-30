@@ -32,6 +32,8 @@ from publish_times_nz.app.helpers.data_processing import (
     write_polars_to_csv,
 )
 from publish_times_nz.app.helpers.filters import register_all_filters_and_clear
+from publish_times_nz.app_config import configured_bundle
+from publish_times_nz.utilities.output_packaging import iter_release_zip
 from publish_times_nz.utilities.value_mappings import remap_values
 
 
@@ -143,7 +145,7 @@ def _register_explorer_downloads(
     outputs, chart_id, section_title, chart_df, raw_df, *, scenarios
 ):
     """
-    Registers two separate downloads with IDs to give options in the dropdowns
+    Registers three separate downloads with IDs to give options in the dropdowns
     defines the data functions used to render, and a few components to
     define the filename based on current user settings
     """
@@ -178,6 +180,17 @@ def _register_explorer_downloads(
         lambda: download_filename("raw_data"),
         raw_df,
     )
+
+    # the whole release folder, zipped as stored; the same for every chart
+    @render.download(
+        filename=lambda: f"{configured_bundle().path.name}.zip",
+        media_type="application/zip",
+    )
+    def full_extract():
+        yield from iter_release_zip(configured_bundle().path)
+
+    full_extract.__name__ = f"{chart_id}_full_extract_download"
+    outputs(id=full_extract.__name__)(full_extract)
 
 
 def register_download(outputs, out_id, filename, df_reactive):
