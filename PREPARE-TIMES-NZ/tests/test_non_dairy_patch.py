@@ -149,6 +149,12 @@ def test_unlisted_eeud_fuel_group_raises():
         _build(eeud=eeud)
 
 
+def test_other_sectors_may_have_unpatched_fuels():
+    """Fishing/Forestry patch rows cover only some fuels, so they are not checked."""
+    eeud = _eeud([("Forestry and Logging", "Diesel", "Process Heat", 0.2)])
+    assert not _build(eeud=eeud).empty
+
+
 def test_mbie_below_other_sectors_raises():
     """Mbie below other sectors raises."""
     with pytest.raises(ValueError, match="smaller than other EEUD sectors"):
