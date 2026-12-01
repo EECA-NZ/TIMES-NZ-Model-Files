@@ -32,6 +32,7 @@ MBIE_ENTRIES = {
     "Fishing, Hunting and Trapping": ("Fishing", []),
     "Forestry and Logging": ("Forestry and Logging", []),
 }
+NON_DAIRY_SECTOR = "Non-Dairy Agriculture"
 RECONCILED_FUELS = ["Diesel", "Electricity"]
 # Patch row Sector -> column name used in the estimates and irrigation shares
 SECTOR_KEY = {
@@ -180,8 +181,8 @@ def build_non_dairy_patch(
     """
     eeud_year = eeud[eeud["Year"] == year]
     mbie_year = select_gross_pj(mbie, year)
-    # The original EEUD rows for these sectors are replaced, so none may go unpatched.
-    eeud_groups = eeud_year[eeud_year["Sector"].isin(patch_rows["EEUDSector"])]
+    # The original Non-Dairy rows are replaced, so none may go unpatched.
+    eeud_groups = eeud_year[eeud_year["Sector"] == NON_DAIRY_SECTOR]
     eeud_groups = set(zip(eeud_groups["Sector"], eeud_groups["Fuel"]))
     unpatched = eeud_groups - set(zip(patch_rows["EEUDSector"], patch_rows["Fuel"]))
     if unpatched:
