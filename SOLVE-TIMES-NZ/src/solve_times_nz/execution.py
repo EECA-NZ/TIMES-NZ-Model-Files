@@ -20,7 +20,8 @@ from solve_times_nz.case import (
 )
 
 RESULTS_ROOT = REPOSITORY_ROOT / "SOLVE-TIMES-NZ" / "build" / "solves"
-VEDA_RESULT_SUFFIXES = {".vd", ".vde", ".vds", ".vdt", ".lst"}
+VEDA_DATA_SUFFIXES = {".vd", ".vde", ".vds", ".vdt"}
+SOLVE_LOG_SUFFIXES = {".lst"}
 SOLVE_LOG_FILES = {"qa_check.log"}
 DIAGNOSTIC_OPTION_FILE = "convert.opt"
 DIAGNOSTIC_RUN_PREFIX = "diagnostic-"
@@ -319,11 +320,11 @@ def _copy_veda_results(destination: Path, diagnostic: bool = False) -> Path:
         for path in destination.iterdir()
         if path.is_file()
         and (
-            path.suffix.lower() in VEDA_RESULT_SUFFIXES
+            path.suffix.lower() in VEDA_DATA_SUFFIXES | SOLVE_LOG_SUFFIXES
             or path.name.lower() in SOLVE_LOG_FILES
         )
     ]
-    if not result_files:
+    if not any(f.suffix.lower() in VEDA_DATA_SUFFIXES for f in result_files):
         raise RuntimeError(f"GDX2VEDA produced no VEDA result files in {destination}")
     result_dir.mkdir(parents=True)
     for result_file in result_files:

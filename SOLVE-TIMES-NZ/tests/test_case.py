@@ -232,6 +232,18 @@ def test_solve_stages_case_and_invokes_windows_gams(
     assert solved_manifest["execution"]["gdx2veda_command"] == commands[1]
 
 
+def test_copy_veda_results_requires_a_veda_data_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(execution, "RESULTS_ROOT", tmp_path / "results")
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "steady.lst").write_text("listing", encoding="utf-8")
+    (run_dir / "QA_CHECK.log").write_text("checks", encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="no VEDA result files"):
+        execution._copy_veda_results(run_dir)
+    assert not (tmp_path / "results" / "run").exists()
+
+
 def test_windows_path_rejects_unc_paths(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
