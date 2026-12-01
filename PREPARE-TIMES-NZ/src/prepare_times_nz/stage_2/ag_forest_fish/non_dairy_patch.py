@@ -180,6 +180,14 @@ def build_non_dairy_patch(
     """
     eeud_year = eeud[eeud["Year"] == year]
     mbie_year = select_gross_pj(mbie, year)
+    # The original EEUD rows for these sectors are replaced, so none may go unpatched.
+    eeud_groups = eeud_year[eeud_year["Sector"].isin(patch_rows["EEUDSector"])]
+    eeud_groups = set(zip(eeud_groups["Sector"], eeud_groups["Fuel"]))
+    unpatched = eeud_groups - set(zip(patch_rows["EEUDSector"], patch_rows["Fuel"]))
+    if unpatched:
+        raise ValueError(
+            f"EEUD sector/fuel groups missing from patch rows: {sorted(unpatched)}"
+        )
     groups = [
         _build_group(rows, eeud_year=eeud_year, mbie_year=mbie_year, shares=shares)
         for _, rows in patch_rows.groupby(["EEUDSector", "Fuel"])
