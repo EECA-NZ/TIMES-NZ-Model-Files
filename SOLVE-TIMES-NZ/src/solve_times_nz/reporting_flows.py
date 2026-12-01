@@ -155,7 +155,12 @@ def flow_summaries(
 def generation_flows(
     generation: pd.DataFrame, weights: pd.DataFrame
 ) -> dict[str, pd.DataFrame]:
-    """Total electricity generation by timeslice for 2050, in GW and GWh."""
+    """Total electricity generation by timeslice for 2050, in GW and GWh.
+
+    Returns nothing when generation is annual only or no weights are supplied.
+    """
+    if "TimeSlice" not in generation or weights.empty:
+        return {}
     data = generation.loc[
         generation.Variable.eq("Electricity generation") & generation.Period.eq(2050)
     ].assign(Technology="Total generation")
