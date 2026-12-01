@@ -389,6 +389,7 @@ def test_generation_flows_total_all_technologies_for_2050_only():
     assert generation_flows(rows.assign(Period=2030), weights) == {}
     assert generation_flows(rows.drop(columns="TimeSlice"), weights) == {}
     assert generation_flows(rows, weights.iloc[:0]) == {}
+    assert generation_flows(rows.assign(TimeSlice="ANNUAL"), weights) == {}
 
 
 def test_consolidated_flows_keep_both_years_units_and_timeslice_completion():
