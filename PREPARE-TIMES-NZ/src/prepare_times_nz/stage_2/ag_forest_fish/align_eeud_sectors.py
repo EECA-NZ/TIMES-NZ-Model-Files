@@ -21,6 +21,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from prepare_times_nz.stage_2.ag_forest_fish.non_dairy_patch import (
+    build_non_dairy_patch,
+    sector_shares,
+)
 from prepare_times_nz.stage_2.common.align_eeud_sectors import (
     _norm_header,
     add_times_categories,
@@ -31,6 +35,7 @@ from prepare_times_nz.utilities.energy_balance import get_balance_value, select_
 from prepare_times_nz.utilities.filepaths import (
     ASSUMPTIONS,
     DATA_RAW,
+    EXTERNAL_DATA,
     STAGE_1_DATA,
     STAGE_2_DATA,
 )
@@ -61,9 +66,9 @@ CHECKS_LOCATION.mkdir(parents=True, exist_ok=True)
 EEUD_CSV = Path(STAGE_1_DATA) / "eeud" / "eeud.csv"
 TIMES_EEUD_CATS = AG_CONCORDANCES / "times_eeud_categories.csv"
 MBIE_ENERGY_BALANCE = STAGE_1_DATA / "mbie" / "energy_balance.csv"
-LIVESTOCK_HORTICULTURE_IRRIGATION = (
-    AG_ASSUMPTIONS / "livestock_horticulture_irrigation_patch.xlsx"
-)
+NON_DAIRY_PATCH_ROWS = AG_ASSUMPTIONS / "non_dairy_patch_rows.csv"
+NON_DAIRY_FARM_ESTIMATES = AG_ASSUMPTIONS / "non_dairy_farm_energy_estimates.csv"
+IRRIGATION_AREAS = EXTERNAL_DATA / "irrigation_nz" / "irrigation_area_by_region.csv"
 TECHNOLOGY_SPLITS = AG_ASSUMPTIONS / "technology_splits.csv"
 
 # Output names
@@ -95,11 +100,9 @@ def load_data() -> dict[str, pd.DataFrame | dict]:
         "eeud": pd.read_csv(EEUD_CSV),
         "times_eeud_categories": pd.read_csv(TIMES_EEUD_CATS),
         "mbie_energy_balance": mbie_raw,
-        "livestock_horticulture_irrigation_patch": pd.read_excel(
-            LIVESTOCK_HORTICULTURE_IRRIGATION,
-            sheet_name="TIMES_INPUT",
-            engine="openpyxl",
-        ),
+        "non_dairy_patch_rows": pd.read_csv(NON_DAIRY_PATCH_ROWS),
+        "non_dairy_farm_estimates": pd.read_csv(NON_DAIRY_FARM_ESTIMATES),
+        "irrigation_areas": pd.read_csv(IRRIGATION_AREAS),
     }
     return data
 
@@ -309,17 +312,15 @@ def fill_indoor_cropping_geothermal(
     return out
 
 
-def add_livestock_horticulture_irrigation(df: pd.DataFrame) -> pd.DataFrame:
+def add_livestock_horticulture_irrigation(
+    df: pd.DataFrame, patch_df: pd.DataFrame
+) -> pd.DataFrame:
     """
-    Append livestock/horticulture/irrigation rows from the Excel patch to df,
+    Append the livestock/horticulture/irrigation rows built from the EEUD to df,
     drop overlapping rows from the original df
     then re-aggregate to collapse any duplicates.
     """
-    # Read and normalize headers
-    patch_df = pd.read_excel(
-        LIVESTOCK_HORTICULTURE_IRRIGATION, sheet_name="TIMES_INPUT", engine="openpyxl"
-    )
-    patch_df.columns = patch_df.columns.str.strip()
+    patch_df = patch_df.copy()
     df = df.copy()
     df.columns = df.columns.str.strip()
 
@@ -497,7 +498,15 @@ def main() -> None:
     df = fill_indoor_cropping_geothermal(df, recon)
 
     logger.info("Adding Livestock, Horticulture and Irrigation demand…")
-    df = add_livestock_horticulture_irrigation(df)
+    shares = sector_shares(data["non_dairy_farm_estimates"], data["irrigation_areas"])
+    patch = build_non_dairy_patch(
+        df,
+        data["mbie_energy_balance"],
+        data["non_dairy_patch_rows"],
+        shares,
+        BASE_YEAR,
+    )
+    df = add_livestock_horticulture_irrigation(df, patch)
 
     logger.info("Applying technology splits (Ute/tractor/truck/CY/GB)…")
     df = apply_technology_splits(
