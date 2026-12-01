@@ -178,7 +178,7 @@ TagName = "FI_T"
 # Define parameters: 
 [NgawhaEmissionFactorAdjustments.Data]
 # For these specific processes (NOTE hardcoding to match generated process names)
-TechName =  ["ELC_Geothermal_GEO_Ngawha(oec1-3)", "ELC_Geothermal_GEO_Ngawha(oec4)"]
+TechName =  ["ELC_Geo_NgawhaOEC13", "ELC_Geo_NgawhaOEC4"]
 # Set both to 0 by 2026 (must wrap variable in quotes when using ~)
 "ENV_ACT~ELCCO2~2026" = [0,0]
 # set standard linear interpolation and extrapolation

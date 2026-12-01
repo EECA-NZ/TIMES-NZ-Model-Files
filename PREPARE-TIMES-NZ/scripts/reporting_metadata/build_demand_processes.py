@@ -11,6 +11,9 @@ from prepare_times_nz.reporting_metadata.demand import (
     build_residential_processes,
     build_transport_processes,
     combine_demand_processes,
+    demand_process_labels,
+    demand_process_outputs,
+    keep_known_outputs,
 )
 from prepare_times_nz.utilities.filepaths import (
     ASSUMPTIONS,
@@ -21,6 +24,25 @@ from prepare_times_nz.utilities.filepaths import (
 
 OUTPUT_DIR = DATA_INTERMEDIATE / "postprocessing_metadata"
 REPORTING_ASSUMPTIONS = ASSUMPTIONS / "reporting"
+
+BASE_YEAR_COMMODITY_FILES = [
+    "base_year_agr/enduse_commodity_definitions.csv",
+    "base_year_com/enduse_commodity_definitions.csv",
+    "base_year_ind/enduse_commodity_definitions.csv",
+    "base_year_res/enduse_commodity_definitions.csv",
+    "base_year_tra/tra_commodity_definitions.csv",
+]
+# The only demand commodities introduced outside the base year
+NEW_DEMAND_COMMODITIES = {"NEWTECH-DEM", "STEEL-FURNC-RSTEEL"}
+
+
+def read_model_demand_commodities() -> set[str]:
+    """Demand commodities that exist in the model (base year plus exceptions)."""
+    names = [
+        pd.read_csv(STAGE_4_DATA / file, encoding="utf-8-sig")["CommName"]
+        for file in BASE_YEAR_COMMODITY_FILES
+    ]
+    return set(pd.concat(names).str.upper()) | NEW_DEMAND_COMMODITIES
 
 
 def main():
@@ -68,8 +90,15 @@ def main():
         ]
     )
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    processes = uppercase_codes(processes)
-    processes.to_csv(OUTPUT_DIR / "demand_processes.csv", index=False)
+    processes = keep_known_outputs(
+        uppercase_codes(processes), read_model_demand_commodities()
+    )
+    demand_process_labels(processes).to_csv(
+        OUTPUT_DIR / "demand_processes.csv", index=False
+    )
+    demand_process_outputs(processes).to_csv(
+        OUTPUT_DIR / "demand_process_outputs.csv", index=False
+    )
     uppercase_codes(build_demand_commodities(processes)).to_csv(
         OUTPUT_DIR / "demand_commodities.csv", index=False
     )

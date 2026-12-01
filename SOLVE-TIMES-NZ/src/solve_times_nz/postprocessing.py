@@ -380,7 +380,6 @@ def technology_capacity(results: pd.DataFrame, metadata_dir: Path) -> pd.DataFra
             "Variable",
             "ProcessGroup",
             "Process",
-            "CommodityOut",
             "Period",
             "Region",
             "Vintage",
@@ -437,6 +436,32 @@ def batteries(results: pd.DataFrame, metadata_dir: Path) -> pd.DataFrame:
     return result[
         [
             "Scenario",
+            "TechnologyGroup",
+            "Technology",
+            "Region",
+            "Period",
+            "TimeSlice",
+            "Vintage",
+            "Variable",
+            "Unit",
+            "Value",
+        ]
+    ]
+
+
+def grid_capacity(results: pd.DataFrame, metadata_dir: Path) -> pd.DataFrame:
+    """Publish transmission, distribution and HVDC capacity by island."""
+    processes = _metadata(metadata_dir, "grid_processes.csv")
+    result = results[results["Attribute"] == "VAR_Cap"].merge(
+        processes, on="Process", how="inner", validate="many_to_one"
+    )
+    result["Variable"] = "Capacity"
+    result["Unit"] = "GW"
+    result = result.rename(columns={"PV": "Value"})
+    return result[
+        [
+            "Scenario",
+            "Process",
             "TechnologyGroup",
             "Technology",
             "Region",
@@ -536,6 +561,10 @@ def emissions(results: pd.DataFrame, metadata_dir: Path) -> pd.DataFrame:
     result = result.merge(commodities, on="Commodity", how="inner").merge(
         processes, on="Process", how="left"
     )
+    # International transport is excluded to match the v308 emissions scope.
+    result = result[
+        ~result["EndUse"].isin(["International Aviation", "International Shipping"])
+    ]
     result["Unit"] = "kt CO2e"
     return result.rename(columns={"PV": "Value"})
 
@@ -625,6 +654,7 @@ def postprocess_run(run_dir: Path, metadata_dir: Path) -> Path:
         "objective_function.parquet": objective_function(results),
         "primary_energy.parquet": primary_energy(results, metadata_dir),
         "batteries.parquet": batteries(results, metadata_dir),
+        "grid_capacity.parquet": grid_capacity(results, metadata_dir),
         "battery_flows.parquet": battery_flows(results, metadata_dir),
         "demand_flex_flows.parquet": demand_flex_flows(results, metadata_dir),
         "emissions.parquet": emissions(results, metadata_dir),

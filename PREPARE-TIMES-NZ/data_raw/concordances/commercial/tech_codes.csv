@@ -6,12 +6,12 @@ LED,LED,Electronics and Lights
 Boiler Systems,Boiler,Heat/Cooling Devices
 Burner (Direct Heat),Burner,Heat/Cooling Devices
 Heat Pump (for Heating),AIRHP,Heat/Cooling Devices
-Heat Pump (for Cooling),AIRHP,Heat/Cooling Devices
+Heat Pump (for Cooling),HPUMP_C,Heat/Cooling Devices
 Resistance Heater,RH,Heat/Cooling Devices
 Hot Water Cylinder,Cylinder,Heat/Cooling Devices
 Internal Combustion Engine (Land Transport),MPM,Mobile Motors
-Electric Motor,MPS,Stationary Motors
-Stationary Engine,MPS,Stationary Motors
+Electric Motor,E_MOT,Stationary Motors
+Stationary Engine,S_ENG,Stationary Motors
 Refrigeration Systems,Refriger,Heat/Cooling Devices
 Heat Exchangers,HEATX,Heat/Cooling Devices
 Cooking Elements,CK,Heat/Cooling Devices

@@ -19,9 +19,14 @@ DEMAND_COLUMNS = [
     "ClassificationMethod",
 ]
 
-_IDENTITY_COLUMNS = DEMAND_COLUMNS[2:10]
+# CommodityOut is deliberately not part of a process's identity: a process may
+# have several outputs, which are published separately by demand_process_outputs
+_IDENTITY_COLUMNS = [
+    column for column in DEMAND_COLUMNS[2:10] if column != "CommodityOut"
+]
 _OVERRIDE_COLUMNS = [
     "Process",
+    "CommodityOut",
     *[column for column in _IDENTITY_COLUMNS if column != "Utilisation"],
 ]
 _REQUIRED_DEMAND_COLUMNS = [
@@ -160,18 +165,22 @@ def _apply_overrides(
     replacements["ClassificationSource"] = source
     replacements["ClassificationMethod"] = "Exception"
     replacements = replacements[DEMAND_COLUMNS]
-    return pd.concat([rows, replacements], ignore_index=True).drop_duplicates(
-        subset="Process", keep="last"
-    )
+    # only replace the overridden processes, so that _deduplicate can still
+    # see conflicting identities (e.g. multi-output processes) in all others
+    kept = rows[~rows["Process"].isin(replacements["Process"])]
+    return pd.concat([kept, replacements], ignore_index=True)
 
 
 def _deduplicate(rows: pd.DataFrame) -> pd.DataFrame:
-    """Reject one process receiving multiple reporting identities."""
-    identity_columns = [column for column in _IDENTITY_COLUMNS if column != "Process"]
+    """Reject one process receiving multiple reporting identities.
+
+    Distinct outputs of one process are kept: the result has one row per
+    process and output commodity.
+    """
     duplicated = rows[rows.duplicated("Process", keep=False)]
     conflicts = []
     for process, group in duplicated.groupby("Process", sort=False):
-        if any(group[column].nunique(dropna=False) > 1 for column in identity_columns):
+        if any(group[column].nunique(dropna=False) > 1 for column in _IDENTITY_COLUMNS):
             conflicts.append(process)
     if conflicts:
         raise ValueError(
@@ -179,8 +188,28 @@ def _deduplicate(rows: pd.DataFrame) -> pd.DataFrame:
             + ", ".join(sorted(conflicts))
         )
     return (
-        rows.drop_duplicates(subset="Process", keep="first")
-        .sort_values("Process", kind="stable")
+        rows.drop_duplicates(subset=["Process", "CommodityOut"], keep="first")
+        .sort_values(["Process", "CommodityOut"], kind="stable")
+        .reset_index(drop=True)
+    )
+
+
+def keep_known_outputs(rows: pd.DataFrame, known: set[str]) -> pd.DataFrame:
+    """Drop outputs that are not model commodities, and processes left with none."""
+    return rows[rows["CommodityOut"].isin(known)].reset_index(drop=True)
+
+
+def demand_process_labels(rows: pd.DataFrame) -> pd.DataFrame:
+    """One labelled row per process, without its output commodities."""
+    labels = rows.drop(columns="CommodityOut").drop_duplicates(subset="Process")
+    return labels.reset_index(drop=True)
+
+
+def demand_process_outputs(rows: pd.DataFrame) -> pd.DataFrame:
+    """Every output commodity of every process."""
+    return (
+        rows[["Process", "CommodityOut"]]
+        .rename(columns={"CommodityOut": "Commodity"})
         .reset_index(drop=True)
     )
 
@@ -249,7 +278,7 @@ def build_transport_processes(
 
 
 def combine_demand_processes(sector_processes: list[pd.DataFrame]) -> pd.DataFrame:
-    """Combine sector reporting rows into the complete demand-device catalog."""
+    """Combine sector rows into the demand catalog: one row per process output."""
     if not sector_processes:
         raise ValueError("At least one demand sector table is required")
     return _deduplicate(pd.concat(sector_processes, ignore_index=True))

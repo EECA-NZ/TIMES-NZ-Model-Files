@@ -545,6 +545,7 @@ def task_postprocessing_metadata() -> dict:
         ASSUMPTIONS / "reporting/distribution_processes.csv",
         ASSUMPTIONS / "reporting/production_processes.csv",
         ASSUMPTIONS / "reporting/battery_processes.csv",
+        ASSUMPTIONS / "reporting/grid_processes.csv",
         ASSUMPTIONS / "reporting/closure_processes.csv",
         ASSUMPTIONS / "reporting/dummy_processes.csv",
         ASSUMPTIONS / "reporting/emissions_commodities.csv",
@@ -568,6 +569,7 @@ def task_postprocessing_metadata() -> dict:
         ],
         "targets": [
             metadata_dir / "demand_processes.csv",
+            metadata_dir / "demand_process_outputs.csv",
             metadata_dir / "demand_commodities.csv",
             metadata_dir / "energy_commodities.csv",
             metadata_dir / "distribution_processes.csv",
@@ -578,6 +580,7 @@ def task_postprocessing_metadata() -> dict:
             metadata_dir / "timeslices.csv",
             metadata_dir / "primary_production_processes.csv",
             metadata_dir / "battery_processes.csv",
+            metadata_dir / "grid_processes.csv",
             metadata_dir / "technical_processes.csv",
             metadata_dir / "dummy_processes.csv",
             metadata_dir / "emissions_commodities.csv",
