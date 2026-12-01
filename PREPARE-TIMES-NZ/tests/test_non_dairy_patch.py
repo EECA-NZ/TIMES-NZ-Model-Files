@@ -142,6 +142,13 @@ def test_unlisted_eeud_end_use_raises():
         _build(eeud=eeud)
 
 
+def test_unlisted_eeud_fuel_group_raises():
+    """Unlisted eeud fuel group raises."""
+    eeud = _eeud([("Non-Dairy Agriculture", "LPG", "Process Heat", 0.2)])
+    with pytest.raises(ValueError, match="groups missing from patch rows"):
+        _build(eeud=eeud)
+
+
 def test_mbie_below_other_sectors_raises():
     """Mbie below other sectors raises."""
     with pytest.raises(ValueError, match="smaller than other EEUD sectors"):
