@@ -103,7 +103,7 @@ def input_provenance(selected, role):
 
 
 # pylint: disable-next=too-many-locals
-def render_report(inputs, comparisons, charts, tolerance):
+def render_report(inputs, comparisons, charts, tolerance, calibration_page=""):
     """Use the existing five-page layout with explicit data coverage and provenance."""
     labels = [
         f"{role.title()}: {inputs[role]['label']}" for role in ["baseline", "candidate"]
@@ -155,6 +155,9 @@ def render_report(inputs, comparisons, charts, tolerance):
             f'{"".join(links)}</nav><div class="page-content">'
             f'{"".join(sections)}</div></div>'
         )
+    if calibration_page:
+        navigation += '<a href="#calibration" data-page="calibration">Calibration</a>'
+        pages.append(calibration_page)
     selected_inputs = pd.DataFrame(
         [input_provenance(inputs[role], role) for role in ["baseline", "candidate"]]
     ).to_html(index=False, border=0)
