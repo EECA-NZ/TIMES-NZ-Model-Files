@@ -7,7 +7,7 @@ import pytest
 
 from publish_times_nz.release_builder import build_release
 from qa_times_nz import cli, report_inputs
-from qa_times_nz.report import build_report
+from qa_times_nz.report import build, build_report
 from qa_times_nz.report.build import comparisons_path
 from qa_times_nz.report.charts import chart_figure, detail_chart
 from qa_times_nz.report.compare import (
@@ -36,6 +36,18 @@ COMPARISONS_NAME = "TIMES-QA-Published _old_ vs Development comparisons.csv"
 
 @pytest.fixture
 def repository(tmp_path, monkeypatch):
+    fake_calibration = pd.DataFrame(
+        {
+            "SectorGroup": ["Industry"],
+            "CalibrationSector": ["Food"],
+            "CalibrationFuel": ["Coal"],
+            "Period": [2023],
+            "Observed": [10.0],
+            "Baseline": [11.0],
+            "Candidate": [12.0],
+        }
+    )
+    monkeypatch.setattr(build, "build_calibration", lambda _: fake_calibration)
     monkeypatch.setattr(report_inputs, "REPOSITORY_ROOT", tmp_path)
     (tmp_path / "pyproject.toml").write_text('[project]\nversion = "3.0.9"\n')
     qa = tmp_path / "QA-TIMES-NZ"
@@ -364,6 +376,9 @@ def test_cli_generates_offline_html_and_exact_prepared_comparisons(
     assert set(compared.BaselineScenario) == {"steady-v308"}
     assert set(compared.CandidateScenario) == {"steady-v3.0.9"}
     assert not compared.Metric.eq("gas-supply-total").any()
+    assert 'id="calibration"' in content and "Sector group totals" in content
+    calibration = pd.read_csv(output / REPORT_NAME.replace(".html", " calibration.csv"))
+    assert calibration["Candidate Diff"].item() == 2
 
 
 def test_dev_config_generation_is_exclusive_and_dev_report_reuses_output_paths(
