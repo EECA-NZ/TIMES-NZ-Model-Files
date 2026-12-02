@@ -1,0 +1,28 @@
+Entry,BalanceCategory,SectorGroup,CalibrationSector,Notes
+Residential,Demand,Residential,Residential,
+Commercial,Demand,Commercial,Commercial,
+Agriculture,Demand,"Agriculture, Forestry, and Fishing",Agriculture,
+Forestry and Logging,Demand,"Agriculture, Forestry, and Fishing",Forestry and Logging,
+Fishing,Demand,"Agriculture, Forestry, and Fishing",Fishing,
+Transport,Demand,Transport,Transport,Excludes International transport
+Food Processing,Demand,Industry,Food Processing,
+Chemicals,Demand,Industry,Chemicals,
+Building and Construction,Demand,Industry,Construction,
+Mining,Demand,Industry,Mining,
+Non-metallic Minerals,Demand,Industry,Non-Metallic Minerals,
+Basic Metals,Demand,Industry,,Lumped block: group total only
+"Wood, Pulp, Paper and Printing",Demand,Industry,,Lumped block
+Textiles,Demand,Industry,,Lumped block
+Mechanical/Electrical Equipment,Demand,Industry,,Lumped block
+Non-energy use,Non-energy,,,Not compared for now; handle separately
+International transport,International transport,,,handle separately
+Unallocated,Demand,Industry,,Lumped block: MBIE balance table lists this under Industrial; model puts it in Other Industry
+Cogeneration,Transformation,,,
+Electricity generation,Transformation,,,
+Fuel production,Transformation,,,
+Other transformation,Transformation,,,
+Losses and own use,Losses,,,
+Imports,Supply,,,
+Exports,Supply,,,
+Indigenous production,Supply,,,
+Stock change,Supply,,,

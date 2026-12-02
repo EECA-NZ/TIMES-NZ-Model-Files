@@ -1,0 +1,34 @@
+SectorGroup,Sector,CalibrationSector,Notes
+Residential,Detached Dwelling,Residential,
+Residential,Joined Dwelling,Residential,
+Commercial,Data Centers,Commercial,
+Commercial,Education,Commercial,
+Commercial,Healthcare,Commercial,
+Commercial,Office Blocks,Commercial,
+Commercial,Other Commercial,Commercial,
+Commercial,WSR,Commercial,
+"Agriculture, Forestry, and Fishing",Dairy Cattle Farming,Agriculture,
+"Agriculture, Forestry, and Fishing",Horticulture (Outdoor),Agriculture,
+"Agriculture, Forestry, and Fishing",Indoor Cropping,Agriculture,
+"Agriculture, Forestry, and Fishing",Livestock Farming,Agriculture,
+"Agriculture, Forestry, and Fishing",Other Agriculture,Agriculture,
+"Agriculture, Forestry, and Fishing",Forestry and Logging,Forestry and Logging,
+"Agriculture, Forestry, and Fishing","Fishing, Hunting and Trapping",Fishing,
+Transport,Air Transport,Transport,Model may include international transport; MBIE side excludes it for now
+Transport,Rail Transport,Transport,
+Transport,Road Transport,Transport,
+Transport,Sea Transport,Transport,Model may include international transport; MBIE side excludes it for now
+Industry,Dairy,Food Processing,
+Industry,Meat,Food Processing,
+Industry,Food and Beverage,Food Processing,
+Industry,Chemicals (excl. Urea and Methanol),Chemicals,Review: Urea and Methanol energy use vs MBIE non-energy use
+Industry,Urea,Chemicals,Review: Urea and Methanol energy use vs MBIE non-energy use
+Industry,Methanol,Chemicals,Review: Urea and Methanol energy use vs MBIE non-energy use
+Industry,Construction,Construction,
+Industry,Mining,Mining,
+Industry,Non-Metallic Mineral Product Manufacturing,Non-Metallic Minerals,
+Industry,Aluminium,,Lumped block: no common detail with MBIE; group total only
+Industry,Iron & Steel,,Lumped block
+Industry,Wood Products,,Lumped block
+Industry,Pulp and Paper,,Lumped block
+Industry,Other Industry,,Lumped block: receives printing and other primary metal
