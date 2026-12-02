@@ -23,6 +23,11 @@ def comparisons_path(report_path):
     return report_path.with_name(f"{report_path.stem} comparisons.csv")
 
 
+def calibration_path(report_path):
+    """Full-grain calibration CSV beside the HTML report."""
+    return report_path.with_name(f"{report_path.stem} calibration.csv")
+
+
 # pylint: disable-next=too-many-locals
 def build_report(*, dev=False):
     """Validate inputs, then write the configured report and its comparison CSV."""
@@ -90,5 +95,6 @@ def build_report(*, dev=False):
     labels = [re.sub(r"[^\w .()+-]", "_", label) for label in labels]
     path = output / f"TIMES-QA-{labels[0]} vs {labels[1]}.html"
     csv.to_csv(comparisons_path(path), index=False)
+    calibration.to_csv(calibration_path(path), index=False)
     path.write_text(content, encoding="utf-8")
     return path
