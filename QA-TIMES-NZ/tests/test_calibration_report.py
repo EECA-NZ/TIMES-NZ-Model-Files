@@ -76,3 +76,9 @@ def test_detail_accordion_tags_2023_rows():
     assert html.index('<tr class="year-2023">') < html.index("<td>2023</td>")
     matched = summarise(TABLE, KEYS, SCENARIOS).assign(**{"Candidate Diff": 0.0})
     assert "match MBIE" in _detail_accordion(matched, "Candidate", "New")
+
+
+def test_summary_percentages_show_dash_when_matching_within_tolerance():
+    table = TABLE.assign(Candidate=[10.0, 25.0, 5.0])  # Industry 2023 matches
+    html = _group_tables(table, ["Old", "New"])["Industry"]
+    assert "<td>-</td>" in html and "<td>+25.0%</td>" in html
