@@ -65,7 +65,11 @@ from prepare_times_nz.utilities.filepaths import (
 DOIT_CONFIG = {
     "verbosity": 2,
     "dep_file": ".cache/doit/db",
-    "default_tasks": ["stage_5_build_excel", "postprocessing_metadata"],
+    "default_tasks": [
+        "stage_5_build_excel",
+        "postprocessing_metadata",
+        "postprocessing_calibration",  # observed demand read by qa-times-nz generate_qa
+    ],
 }
 
 # Pattern to identify datasets
