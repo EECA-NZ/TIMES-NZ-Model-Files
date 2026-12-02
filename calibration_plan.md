@@ -56,7 +56,8 @@ modelled results for historical years against observed data, at a high level.
 
 ## Boundary rules to settle
 
-- Use Net PJ for final consumption.
+- Use Gross PJ for final consumption (the model's 2023 demand matches the Gross
+  basis closely; Net is several percent lower).
 - Exclude international transport and non-energy use unless the model includes
   them.
 - Calibration years: only years the model reports as historical.

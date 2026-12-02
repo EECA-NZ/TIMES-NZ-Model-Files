@@ -7,7 +7,6 @@ import pandas as pd
 from qa_times_nz import report_inputs
 from qa_times_nz.calibration.report import (
     build_calibration,
-    full_table,
     render_calibration_page,
 )
 from qa_times_nz.report.charts import detail_chart
@@ -22,11 +21,6 @@ OBJECTIVE_DATASET = "indicators/objective_function"
 def comparisons_path(report_path):
     """CSV path that sits beside, and is named after, the HTML report."""
     return report_path.with_name(f"{report_path.stem} comparisons.csv")
-
-
-def calibration_path(report_path):
-    """CSV path for the full calibration table beside the HTML report."""
-    return report_path.with_name(f"{report_path.stem} calibration.csv")
 
 
 # pylint: disable-next=too-many-locals
@@ -96,6 +90,5 @@ def build_report(*, dev=False):
     labels = [re.sub(r"[^\w .()+-]", "_", label) for label in labels]
     path = output / f"TIMES-QA-{labels[0]} vs {labels[1]}.html"
     csv.to_csv(comparisons_path(path), index=False)
-    full_table(calibration).to_csv(calibration_path(path), index=False)
     path.write_text(content, encoding="utf-8")
     return path

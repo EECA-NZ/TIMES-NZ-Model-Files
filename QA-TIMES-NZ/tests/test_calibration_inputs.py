@@ -6,8 +6,8 @@ from qa_times_nz.calibration.inputs import load_concordances, load_observed
 
 OBSERVED = (
     "SectorGroup,CalibrationSector,CalibrationFuel,Year,Unit,Value\n"
-    "Residential,Residential,Coal,2023,Net PJ,1.5\n"
-    "Residential,Residential,Coal,2022,Net PJ,2.0\n"
+    "Residential,Residential,Coal,2023,Gross PJ,1.5\n"
+    "Residential,Residential,Coal,2022,Gross PJ,2.0\n"
 )
 
 
@@ -26,8 +26,8 @@ def test_load_observed_reads_typed_rows(tmp_path):
 @pytest.mark.parametrize(
     "text",
     [
-        OBSERVED + "Residential,Residential,Coal,2023,Net PJ,9\n",  # duplicate key
-        OBSERVED + "Residential,Residential,Gas,2023,Gross PJ,9\n",  # two units
+        OBSERVED + "Residential,Residential,Coal,2023,Gross PJ,9\n",  # duplicate key
+        OBSERVED + "Residential,Residential,Gas,2023,Net PJ,9\n",  # two units
         OBSERVED.replace("Coal,2022", ",2022"),  # blank label
         OBSERVED.replace(",Unit", ",Units"),  # missing column
     ],

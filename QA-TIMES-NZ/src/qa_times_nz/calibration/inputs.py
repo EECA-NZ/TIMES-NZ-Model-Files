@@ -8,12 +8,11 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 OBSERVED_PATH = (
     REPOSITORY_ROOT
     / "PREPARE-TIMES-NZ/data_intermediate/historical_calibration"
-    / "mbie_net_demand_balance_calibration.csv"
+    / "mbie_gross_demand_balance_calibration.csv"
 )
 CONCORDANCE_DIR = (
     REPOSITORY_ROOT / "PREPARE-TIMES-NZ/data_raw/concordances/mbie_balance_calibration"
 )
-NO_DETAIL = "NoDetail"  # CalibrationSector for the lumped industry block
 
 OBSERVED_KEY = ["SectorGroup", "CalibrationSector", "CalibrationFuel", "Year"]
 SECTOR_MAP_COLUMNS = ["SectorGroup", "Sector", "CalibrationSector"]

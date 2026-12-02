@@ -4,7 +4,7 @@ import argparse
 
 from qa_times_nz import report_inputs
 from qa_times_nz.report import build_report
-from qa_times_nz.report.build import calibration_path, comparisons_path
+from qa_times_nz.report.build import comparisons_path
 
 
 def init_dev_config():
@@ -39,7 +39,6 @@ def main():
             path = build_report(dev=arguments.dev)
             print(f"Report: {path}")
             print(f"Comparisons: {comparisons_path(path)}")
-            print(f"Calibration: {calibration_path(path)}")
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

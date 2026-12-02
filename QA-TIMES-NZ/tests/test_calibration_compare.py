@@ -13,7 +13,7 @@ SECTORS = pd.DataFrame(
     {
         "SectorGroup": ["Industry", "Industry", "Residential"],
         "Sector": ["Iron & Steel", "Food", "Detached"],
-        "CalibrationSector": ["NoDetail", "Food", "Residential"],
+        "CalibrationSector": ["OtherIndustry", "Food", "Residential"],
     }
 )
 FUELS = pd.DataFrame({"Fuel": ["Coal", "Wood"], "CalibrationFuel": ["Coal", "Solid"]})
@@ -53,7 +53,7 @@ def test_calibration_table_and_summary_use_shared_years_and_rank_misses():
     shift = model_rows(("Industry", "Food", "Coal", 2023, "PJ", 12.0))
     observed = observed_rows(
         ("Industry", "Food", "Coal", 2023, 10.0),
-        ("Industry", "NoDetail", "Coal", 2023, 8.0),
+        ("Industry", "OtherIndustry", "Coal", 2023, 8.0),
     )
     mapped = {
         "Steady": map_model_demand(steady, SECTORS, FUELS),
@@ -63,8 +63,8 @@ def test_calibration_table_and_summary_use_shared_years_and_rank_misses():
     assert set(table.Period) == {2023}
 
     summary = summarise(table, ["CalibrationSector"], ["Steady", "Shift"])
-    # NoDetail: observed 8, Steady 5, Shift 0 (absent counts as zero); Food: 10, 10, 12
-    assert summary.CalibrationSector.tolist() == ["NoDetail", "Food"]
+    # OtherIndustry: observed 8, Steady 5, Shift 0 (absent counts as zero); Food: 10, 10, 12
+    assert summary.CalibrationSector.tolist() == ["OtherIndustry", "Food"]
     assert summary["Shift Diff"].tolist() == [-8.0, 2.0]
     assert summary["Steady %"].tolist() == [-37.5, 0.0]
 

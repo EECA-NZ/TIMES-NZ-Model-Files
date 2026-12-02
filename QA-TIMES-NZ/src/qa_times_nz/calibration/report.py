@@ -2,6 +2,9 @@
 
 import html
 
+import numpy as np
+import pandas as pd
+
 from qa_times_nz.calibration.compare import (
     KEYS,
     calibration_table,
@@ -16,15 +19,7 @@ from qa_times_nz.calibration.inputs import (
 
 ROLES = ["baseline", "candidate"]
 SCENARIOS = ["Baseline", "Candidate"]  # internal column names, shown as input labels
-VIEWS = [
-    ("calibration_groups", "Sector group totals", ["SectorGroup"]),
-    (
-        "calibration_group_fuels",
-        "Sector group by fuel",
-        ["SectorGroup", "CalibrationFuel"],
-    ),
-    ("calibration_sectors", "Sector totals", ["SectorGroup", "CalibrationSector"]),
-]
+ROUNDING_TOLERANCE_PJ = 1e-6  # first pass; raise if matches show as differences
 
 
 def build_calibration(inputs):
@@ -41,47 +36,106 @@ def build_calibration(inputs):
     return calibration_table(load_observed(), mapped)
 
 
-def full_table(table):
-    """The complete sector x fuel comparison, for the CSV beside the report."""
-    return summarise(table, KEYS, SCENARIOS)
+def _highlight_2023(table_html, periods):
+    """Tag the body rows for 2023 with a CSS class; body rows follow the periods' order."""
+    head, body = table_html.split("<tbody>")
+    first, *rows = body.split("<tr>")
+    tagged = [
+        f'<tr class="year-2023">{row}' if period == 2023 else f"<tr>{row}"
+        for row, period in zip(rows, periods)
+    ]
+    return f"{head}<tbody>{first}{''.join(tagged)}"
 
 
-def _html_table(frame, labels):
-    names = dict(zip(SCENARIOS, labels))
-    columns = {
-        column: next(
-            (column.replace(s, names[s]) for s in SCENARIOS if s in column), column
+def _detail_accordion(detail, scenario, label):
+    """Sector x fuel rows for one scenario that miss MBIE, largest absolute diff first."""
+    diff = f"{scenario} Diff"
+    rows = detail[detail[diff].abs() > ROUNDING_TOLERANCE_PJ]
+    rows = rows.iloc[
+        np.lexsort((-rows[diff].abs().to_numpy(), rows.Period.to_numpy()))
+    ]  # year ascending, then largest absolute delta first
+    rows = rows[[*KEYS[1:], "Period", "Observed", scenario, diff, f"{scenario} %"]]
+    rows.columns = [*KEYS[1:], "Period", "Observed", "Model", "Delta", "% difference"]
+    table = (
+        _highlight_2023(
+            rows.to_html(
+                index=False,
+                border=0,
+                float_format=lambda v: f"{v:,.4f}",
+                formatters={
+                    "% difference": lambda v: f"{v:.2f}%" if pd.notna(v) else "N/A"
+                },
+            ),
+            rows.Period,
         )
-        for column in frame
-    }
-    columns["Period"] = "Year"
-    columns["Observed"] = "Observed (MBIE, net PJ)"
-    return (
-        '<div class="table-scroll">'
-        + frame.rename(columns=columns).to_html(
-            index=False, border=0, float_format=lambda value: f"{value:,.2f}"
-        )
-        + "</div>"
+        if len(rows)
+        else "<p>All rows match MBIE within rounding tolerance.</p>"
     )
+    return (
+        f"<details><summary>Detailed differences ({html.escape(label)})</summary>"
+        f'<div class="table-scroll detail-scroll">{table}</div></details>'
+    )
+
+
+def _summary_table(part, labels):
+    """Years as columns; observed, then each scenario's value and % difference."""
+    rows = [
+        ("Observed (MBIE, gross PJ)", "Observed", True),
+        (labels[0], SCENARIOS[0], False),
+        (f"{labels[0]} difference (%)", f"{SCENARIOS[0]} %", False),
+        (labels[1], SCENARIOS[1], False),
+        (f"{labels[1]} difference (%)", f"{SCENARIOS[1]} %", False),
+    ]
+    part = part.sort_values("Period")
+    years = "".join(f"<th>{year}</th>" for year in part.Period)
+    body = ""
+    for name, column, bold in rows:
+        fmt = "{:+.1f}%" if column.endswith("%") else "{:,.2f}"
+        cells = "".join(
+            f"<td>{fmt.format(value) if pd.notna(value) else 'N/A'}</td>"
+            for value in part[column]
+        )
+        name = html.escape(name)
+        name = f"<strong>{name}</strong>" if bold else name
+        body += f'<tr><th scope="row">{name}</th>{cells}</tr>'
+    return (
+        '<div class="table-scroll"><table>'
+        f"<thead><tr><th></th>{years}</tr></thead><tbody>{body}</tbody></table></div>"
+    )
+
+
+def _group_tables(table, labels):
+    """Per sector group: the summary table, then a detailed differences accordion each."""
+    summary = summarise(table, ["SectorGroup"], SCENARIOS)
+    detail = summarise(table, KEYS, SCENARIOS)
+    return {
+        group: _summary_table(part, labels)
+        + "".join(
+            _detail_accordion(detail[detail.SectorGroup == group], scenario, label)
+            for scenario, label in zip(SCENARIOS, labels)
+        )
+        for group, part in summary.groupby("SectorGroup")
+    }
 
 
 def render_calibration_page(table, labels):
-    """One page of summary views; the largest misses are listed first in each."""
-    links = "".join(
-        f'<a href="#{key}">{html.escape(title)}</a>' for key, title, _ in VIEWS
-    )
-    sections = "".join(
-        f'<section id="{key}" class="report-section"><h2>{html.escape(title)}</h2>'
-        f"{_html_table(summarise(table, keys, SCENARIOS), labels)}</section>"
-        for key, title, keys in VIEWS
-    )
+    """One calibration page with a '<group> demand' section per sector group."""
+    links, sections = "", ""
+    for number, (group, content) in enumerate(_group_tables(table, labels).items()):
+        key, title = f"calibration_{number}", html.escape(f"{group} demand")
+        links += f'<a href="#{key}">{title}</a>'
+        sections += (
+            f'<section id="{key}" class="report-section"><h2>{title}</h2>'
+            f"{content}</section>"
+        )
     return (
         '<div id="calibration" class="page section-page">'
         '<nav aria-label="Calibration sections"><strong>Page contents</strong>'
         f'{links}</nav><div class="page-content">'
-        "<p>Annual demand compared with the MBIE energy balance (net PJ). "
-        "Diff is input minus MBIE. The NoDetail sector is a lumped industry block "
-        "that is only checked at sector group level. "
-        "The full sector by fuel table is in the calibration CSV beside this report."
+        "<p>Annual demand compared with the MBIE energy balance (gross PJ). "
+        "Comparisons are made at the CalibrationSector level, which is the highest "
+        "level of sectoral detail shared by TIMES-NZ and the MBIE balance tables. "
+        "Individual differences are listed under each summary table. "
+        "Base year differences are highlighted."
         f"</p>{sections}</div></div>"
     )
