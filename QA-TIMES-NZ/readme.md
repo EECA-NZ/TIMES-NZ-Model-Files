@@ -11,6 +11,11 @@ deferred.
 
 ## QA report
 
+The report reads observed MBIE demand from
+`PREPARE-TIMES-NZ/data_intermediate/historical_calibration/`, which a default
+PREPARE `doit` run builds (task `postprocessing_calibration`). Run PREPARE
+first.
+
 From the repository root:
 
 ```bash
