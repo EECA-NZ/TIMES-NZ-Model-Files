@@ -24,7 +24,7 @@ def main() -> None:
 
     _save_data(
         calibration,
-        "mbie_net_demand_balance_calibration.csv",
+        "mbie_gross_demand_balance_calibration.csv",
         label="Saving MBIE balance calibration data",
         filepath=OUTPUT_DIR,
     )

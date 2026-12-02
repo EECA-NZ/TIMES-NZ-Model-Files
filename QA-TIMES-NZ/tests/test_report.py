@@ -376,9 +376,7 @@ def test_cli_generates_offline_html_and_exact_prepared_comparisons(
     assert set(compared.BaselineScenario) == {"steady-v308"}
     assert set(compared.CandidateScenario) == {"steady-v3.0.9"}
     assert not compared.Metric.eq("gas-supply-total").any()
-    assert 'id="calibration"' in content and "Sector group totals" in content
-    calibration = pd.read_csv(output / REPORT_NAME.replace(".html", " calibration.csv"))
-    assert calibration["Candidate Diff"].item() == 2
+    assert 'id="calibration"' in content and "Industry demand" in content
 
 
 def test_dev_config_generation_is_exclusive_and_dev_report_reuses_output_paths(

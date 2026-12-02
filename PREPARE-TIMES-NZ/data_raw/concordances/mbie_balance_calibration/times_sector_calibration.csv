@@ -27,8 +27,8 @@ Industry,Methanol,Chemicals,Review: Urea and Methanol energy use vs MBIE non-ene
 Industry,Construction,Construction,
 Industry,Mining,Mining,
 Industry,Non-Metallic Mineral Product Manufacturing,Non-Metallic Minerals,
-Industry,Aluminium,NoDetail,Lumped block: no common detail with MBIE; group total only
-Industry,Iron & Steel,NoDetail,Lumped block
-Industry,Wood Products,NoDetail,Lumped block
-Industry,Pulp and Paper,NoDetail,Lumped block
-Industry,Other Industry,NoDetail,Lumped block: receives printing and other primary metal
+Industry,Aluminium,OtherIndustry,Lumped block: no common detail with MBIE; group total only
+Industry,Iron & Steel,OtherIndustry,Lumped block
+Industry,Wood Products,OtherIndustry,Lumped block
+Industry,Pulp and Paper,OtherIndustry,Lumped block
+Industry,Other Industry,OtherIndustry,Lumped block: receives printing and other primary metal
