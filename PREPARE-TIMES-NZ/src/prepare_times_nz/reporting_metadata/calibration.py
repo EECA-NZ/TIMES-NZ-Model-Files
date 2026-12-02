@@ -26,7 +26,7 @@ def build_balance_calibration(
     balance: pd.DataFrame,
     sector_map: pd.DataFrame,
     fuel_map: pd.DataFrame,
-    unit: str = "Net PJ",
+    unit: str = "Gross PJ",
 ) -> pd.DataFrame:
     """Return the MBIE balance demand rows labelled with TIMES calibration groups.
 
@@ -35,7 +35,7 @@ def build_balance_calibration(
     (Gross and Net PJ differ by calorific basis). Fuels are summed to their
     calibration fuel; rows are one per sector group, calibration sector,
     calibration fuel, year and unit. Lumped-block entries keep their sector
-    group under the NoDetail calibration sector.
+    group under the OtherIndustry calibration sector.
     """
     _check_map(sector_map, "Entry", SECTOR_MAP_COLUMNS, "Sector map")
     _check_map(fuel_map, "Fuel", FUEL_MAP_COLUMNS, "Fuel map")

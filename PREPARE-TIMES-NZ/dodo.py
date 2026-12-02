@@ -620,7 +620,7 @@ def task_postprocessing_calibration() -> dict:
         "targets": [
             DATA_INTERMEDIATE
             / "historical_calibration"
-            / "mbie_net_demand_balance_calibration.csv"
+            / "mbie_gross_demand_balance_calibration.csv"
         ],
         "task_dep": ["stage_1_extract:extract_mbie_data"],
         "clean": True,

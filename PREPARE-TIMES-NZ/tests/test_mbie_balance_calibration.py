@@ -10,7 +10,7 @@ SECTOR_MAP = pd.DataFrame(
         "Entry": ["Residential", "Basic Metals", "Imports"],
         "BalanceCategory": ["Demand", "Demand", "Supply"],
         "SectorGroup": ["Residential", "Industry", None],
-        "CalibrationSector": ["Residential", "NoDetail", None],
+        "CalibrationSector": ["Residential", "OtherIndustry", None],
     }
 )
 FUEL_MAP = pd.DataFrame(
@@ -24,7 +24,7 @@ FUEL_MAP = pd.DataFrame(
 def balance(rows):
     """Fake balance with Entry, Fuel and Value; other columns are constant."""
     data = pd.DataFrame(rows, columns=["Entry", "Fuel", "Value"])
-    return data.assign(Year=2023, Unit="Net PJ")
+    return data.assign(Year=2023, Unit="Gross PJ")
 
 
 def test_keeps_demand_rows_only_and_adds_groups():
@@ -45,9 +45,9 @@ def test_keeps_demand_rows_only_and_adds_groups():
     residential = result[result["SectorGroup"] == "Residential"]
     assert residential["Value"].tolist() == [1.5]
     assert set(result["CalibrationFuel"]) == {"Coal"}
-    # Lumped block keeps its group under the NoDetail calibration sector
+    # Lumped block keeps its group under the OtherIndustry calibration sector
     lumped = result[result["SectorGroup"] == "Industry"].iloc[0]
-    assert lumped["CalibrationSector"] == "NoDetail"
+    assert lumped["CalibrationSector"] == "OtherIndustry"
     assert lumped["Value"] == 2.0
 
 
@@ -87,12 +87,12 @@ def test_duplicate_map_rows_raise():
 
 
 def test_only_requested_unit_is_kept():
-    net = balance([("Residential", "Lignite", 1.0)])
-    gross = net.assign(Unit="Gross PJ", Value=1.1)
+    gross = balance([("Residential", "Lignite", 1.0)])
+    net = gross.assign(Unit="Net PJ", Value=1.1)
 
     result = build_balance_calibration(pd.concat([net, gross]), SECTOR_MAP, FUEL_MAP)
 
-    assert result["Unit"].tolist() == ["Net PJ"]
+    assert result["Unit"].tolist() == ["Gross PJ"]
     assert result["Value"].tolist() == [1.0]
-    with pytest.raises(ValueError, match="no Gross PJ rows"):
-        build_balance_calibration(net, SECTOR_MAP, FUEL_MAP, unit="Gross PJ")
+    with pytest.raises(ValueError, match="no Net PJ rows"):
+        build_balance_calibration(gross, SECTOR_MAP, FUEL_MAP, unit="Net PJ")
