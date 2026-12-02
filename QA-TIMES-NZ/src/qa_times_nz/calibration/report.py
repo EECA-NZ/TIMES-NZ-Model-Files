@@ -25,15 +25,17 @@ ROUNDING_TOLERANCE_PJ = 1e-6  # first pass; raise if matches show as differences
 def build_calibration(inputs):
     """Return the fine-grain table of observed and both inputs' demand, in PJ."""
     sectors, fuels = load_concordances()
+    observed = load_observed()
     mapped = {}
     for scenario, role in zip(SCENARIOS, ROLES):
+        model = load_model_demand(inputs[role])
+        # Only observed years are compared, so labels used only in other years are irrelevant.
+        model = model[model.Period.isin(observed.Year)]
         try:
-            mapped[scenario] = map_model_demand(
-                load_model_demand(inputs[role]), sectors, fuels
-            )
+            mapped[scenario] = map_model_demand(model, sectors, fuels)
         except ValueError as error:
             raise ValueError(f"{inputs[role]['label']}: {error}") from error
-    return calibration_table(load_observed(), mapped)
+    return calibration_table(observed, mapped)
 
 
 def _highlight_2023(table_html, periods):
