@@ -77,24 +77,48 @@ def _detail_accordion(detail, scenario, label):
     )
 
 
+def _fmt(value, spec, suffix=""):
+    return f"{value:{spec}}{suffix}" if pd.notna(value) else "N/A"
+
+
+def _cells(part, column, diff_column=None):
+    """Formatted values for one summary row.
+
+    With diff_column, `column` is a % row and shows '-' where the PJ difference
+    is within rounding tolerance.
+    """
+    if diff_column is None:
+        return [_fmt(v, ",.2f") for v in part[column]]
+    close = part[diff_column].abs() <= ROUNDING_TOLERANCE_PJ
+    return [
+        "-" if match else _fmt(v, "+.1f", "%") for v, match in zip(part[column], close)
+    ]
+
+
 def _summary_table(part, labels):
     """Years as columns; observed, then each scenario's value and % difference."""
     rows = [
-        ("Observed (MBIE, gross PJ)", "Observed", True),
-        (labels[0], SCENARIOS[0], False),
-        (f"{labels[0]} difference (%)", f"{SCENARIOS[0]} %", False),
-        (labels[1], SCENARIOS[1], False),
-        (f"{labels[1]} difference (%)", f"{SCENARIOS[1]} %", False),
+        ("Observed (MBIE, gross PJ)", "Observed", None, True),
+        (labels[0], SCENARIOS[0], None, False),
+        (
+            f"{labels[0]} difference (%)",
+            f"{SCENARIOS[0]} %",
+            f"{SCENARIOS[0]} Diff",
+            False,
+        ),
+        (labels[1], SCENARIOS[1], None, False),
+        (
+            f"{labels[1]} difference (%)",
+            f"{SCENARIOS[1]} %",
+            f"{SCENARIOS[1]} Diff",
+            False,
+        ),
     ]
     part = part.sort_values("Period")
     years = "".join(f"<th>{year}</th>" for year in part.Period)
     body = ""
-    for name, column, bold in rows:
-        fmt = "{:+.1f}%" if column.endswith("%") else "{:,.2f}"
-        cells = "".join(
-            f"<td>{fmt.format(value) if pd.notna(value) else 'N/A'}</td>"
-            for value in part[column]
-        )
+    for name, column, diff_column, bold in rows:
+        cells = "".join(f"<td>{c}</td>" for c in _cells(part, column, diff_column))
         name = html.escape(name)
         name = f"<strong>{name}</strong>" if bold else name
         body += f'<tr><th scope="row">{name}</th>{cells}</tr>'
