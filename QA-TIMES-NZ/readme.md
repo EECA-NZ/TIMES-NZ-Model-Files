@@ -11,13 +11,18 @@ deferred.
 
 ## QA report
 
+The report reads observed MBIE demand from
+`PREPARE-TIMES-NZ/data_intermediate/historical_calibration/`, which a default
+PREPARE `doit` run builds (task `postprocessing_calibration`). Run PREPARE
+first.
+
 From the repository root:
 
 ```bash
 uv run qa-times-nz generate_qa
 ```
 
-This writes `build/TIMES-QA-<baseline label> vs <candidate label>.html` and a matching `... comparisons.csv`
+This writes `build/TIMES-QA-<baseline label> vs <candidate label>.html` and a matching `... comparisons.csv` and `... calibration.csv` (full-grain calibration table)
 inside `QA-TIMES-NZ/`. The HTML contains embedded SVG charts, expandable data
 tables and selected input identities; it can be shared and
 opened offline. The CSV keeps exact prepared values, canonical scenario IDs,
