@@ -3,6 +3,7 @@ Orchestrates building of Veda files for demand projections
 """
 
 import pandas as pd
+
 from prepare_times_nz.stage_0.stage_0_settings import BASE_YEAR
 from prepare_times_nz.stage_4.load_curves import main as load_curves
 from prepare_times_nz.stage_4.transport_charging import build_charging_tables

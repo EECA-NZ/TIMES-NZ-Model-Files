@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 
+# pylint: disable=too-many-locals
 def prepare_transport_curves(rbs, yrfr, assumptions, base_year, hour_map):
     """Return annual charging shares and bounds, retaining season/day totals."""
     # shortcut: shifts support D/N/P only, update when time-of-day categories change.
