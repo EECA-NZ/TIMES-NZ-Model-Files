@@ -16,7 +16,7 @@ From the repository root:
 uv run qa-times-nz generate_qa
 ```
 
-The command prints the resolved baseline and candidate, then writes two files inside `QA-TIMES-NZ/build/`:
+The command prints the resolved baseline and candidate, then writes three files inside `QA-TIMES-NZ/build/`:
 
 | File | Contents |
 | --- | --- |
@@ -24,7 +24,7 @@ The command prints the resolved baseline and candidate, then writes two files in
 | `TIMES-QA-<baseline label> vs <candidate label> comparisons.csv` | The same values in long form for Excel or other tools: baseline, candidate, difference, percentage change and tolerance result for every row. |
 | `TIMES-QA-<baseline label> vs <candidate label> calibration.csv` | The full-grain calibration table behind the calibration page: observed MBIE and both inputs' demand in PJ by sector group, calibration sector, calibration fuel and period. |
 
-Reports with the same labels are overwritten each run, and is not an artefact we currently store. Both files are Git-ignored.
+Reports with the same labels are overwritten each run, and are not artefacts we currently store. All three files are Git-ignored.
 
 ## Choose what to compare
 
