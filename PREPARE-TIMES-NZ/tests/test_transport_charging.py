@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+
 from prepare_times_nz.stage_2.load_curves.transport_curves import (
     prepare_transport_curves,
 )

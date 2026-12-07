@@ -6,6 +6,7 @@ on additional shifting to night. Outputs are written to settings/load_curves.
 """
 
 import pandas as pd
+
 from prepare_times_nz.stage_0.stage_0_settings import BASE_YEAR
 from prepare_times_nz.stage_2.load_curves import national_curves, residential_curves
 from prepare_times_nz.stage_2.load_curves.transport_curves import (
