@@ -15,6 +15,8 @@ CODE_COLUMNS = {
     "Commodity",
     "CommodityOut",
     "TimeSlice",
+    "TimesliceInputCommodity",
+    "TimesliceOutputCommodity",
     "SeasonCode",
     "DayTypeCode",
     "DayNightCode",

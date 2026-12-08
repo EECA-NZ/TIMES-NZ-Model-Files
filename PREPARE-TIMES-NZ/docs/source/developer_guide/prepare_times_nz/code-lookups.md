@@ -13,6 +13,12 @@ codes used in reporting.
  - {download}`Distribution<data/distribution_processes.csv>`
  - {download}`Primary production<data/primary_production_processes.csv>`
 
+For road charging feeders, the distribution lookup also declares the grid
+input (`TimesliceInputCommodity`), the vehicle input it replaces in the
+timeslice report (`TimesliceOutputCommodity`), and the display label
+(`TimesliceLabel`). These fields do not affect annual demand reporting and are
+blank for other distribution processes.
+
 **Commodity code lookups:**
  - {download}`Energy commodities<data/energy_commodities.csv>`
  - {download}`Demand commodities<data/demand_commodities.csv>`
