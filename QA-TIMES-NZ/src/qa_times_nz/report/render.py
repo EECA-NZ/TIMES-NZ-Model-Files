@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from qa_times_nz.report.charts import SCENARIO_COLOURS
-from qa_times_nz.report.metrics import PAGES
+from qa_times_nz.report.metrics import PAGES, Subheader
 
 ASSETS = Path(__file__).parent / "assets"
 
@@ -103,7 +103,7 @@ def input_provenance(selected, role):
 
 
 # pylint: disable-next=too-many-locals
-def render_report(inputs, comparisons, charts, tolerance):
+def render_report(inputs, comparisons, charts, tolerance, calibration_page=""):
     """Use the existing five-page layout with explicit data coverage and provenance."""
     labels = [
         f"{role.title()}: {inputs[role]['label']}" for role in ["baseline", "candidate"]
@@ -121,6 +121,11 @@ def render_report(inputs, comparisons, charts, tolerance):
         navigation += f'<a href="#{page}" data-page="{page}">{page_title}</a>'
         links, sections = [], []
         for spec in specs:
+            if isinstance(spec, Subheader):
+                heading_text = html.escape(spec.title)
+                links.append(f'<span class="nav-heading">{heading_text}</span>')
+                sections.append(f'<h2 class="subheader">{heading_text}</h2>')
+                continue
             name = spec.title
             links.append(f'<a href="#{spec.key}">{html.escape(name)}</a>')
             sections.append(
@@ -150,6 +155,9 @@ def render_report(inputs, comparisons, charts, tolerance):
             f'{"".join(links)}</nav><div class="page-content">'
             f'{"".join(sections)}</div></div>'
         )
+    if calibration_page:
+        navigation += '<a href="#calibration" data-page="calibration">Calibration</a>'
+        pages.append(calibration_page)
     selected_inputs = pd.DataFrame(
         [input_provenance(inputs[role], role) for role in ["baseline", "candidate"]]
     ).to_html(index=False, border=0)

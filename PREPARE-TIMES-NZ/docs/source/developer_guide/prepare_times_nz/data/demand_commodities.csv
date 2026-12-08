@@ -32,7 +32,6 @@ Demand,AINDC-BOILER-SH,"Agriculture, Forestry, and Fishing",Indoor Cropping,"Low
 Demand,AINDC-HEATX-SH,"Agriculture, Forestry, and Fishing",Indoor Cropping,"Low Temperature Heat (<100 C), Space Heating"
 Demand,AINDC-LT,"Agriculture, Forestry, and Fishing",Indoor Cropping,Lighting
 Demand,AINDC-MOTP-STAT,"Agriculture, Forestry, and Fishing",Indoor Cropping,"Motive Power, Stationary"
-Demand,AINDC-SH,"Agriculture, Forestry, and Fishing",Indoor Cropping,"Low Temperature Heat (<100 C), Space Heating"
 Demand,ALIVE-BIKE-MOTP-MOB,"Agriculture, Forestry, and Fishing",Livestock Farming,"Motive Power, Mobile"
 Demand,ALIVE-IRG,"Agriculture, Forestry, and Fishing",Livestock Farming,Irrigation
 Demand,ALIVE-LT,"Agriculture, Forestry, and Fishing",Livestock Farming,Lighting
@@ -40,7 +39,6 @@ Demand,ALIVE-MTR-MOTP-MOB,"Agriculture, Forestry, and Fishing",Livestock Farming
 Demand,ALIVE-TRAC-MOTP-MOB,"Agriculture, Forestry, and Fishing",Livestock Farming,"Motive Power, Mobile"
 Demand,ALIVE-UTI-MOTP-MOB,"Agriculture, Forestry, and Fishing",Livestock Farming,"Motive Power, Mobile"
 Demand,ALUM-EFURNC-PH_HIGH,Industry,Aluminium,"High Temperature Heat (>300 C), Process Requirements"
-Demand,ALUM-SH_LOW,Industry,Aluminium,"Low Temperature Heat (<100 C), Space Heating"
 Demand,AOTH-FURNACE-PH,"Agriculture, Forestry, and Fishing",Other Agriculture,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,AOTH-MOTP-STAT,"Agriculture, Forestry, and Fishing",Other Agriculture,"Motive Power, Stationary"
 Demand,AOTH-PH,"Agriculture, Forestry, and Fishing",Other Agriculture,"Intermediate Heat (100-300 C), Process Requirements"
@@ -109,7 +107,6 @@ Demand,DARY-BOILR-PH_INT,Industry,Dairy,"Intermediate Heat (100-300 C), Process 
 Demand,DARY-BOILR-PH_LOW,Industry,Dairy,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,DARY-FAN-FAN,Industry,Dairy,Fans
 Demand,DARY-FRIDG-FRIDG,Industry,Dairy,Refrigeration
-Demand,DARY-FURNC-PH_LOW,Industry,Dairy,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,DARY-HEATX-PH_INT,Industry,Dairy,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,DARY-HEATX-PH_LOW,Industry,Dairy,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,DARY-LIGHT-LIGHT,Industry,Dairy,Lighting
@@ -122,6 +119,7 @@ Demand,DD-C_WASH,Residential,Detached Dwelling,"Low Temperature Heat (<100 C), C
 Demand,DD-DSL-MTV_MOB,Residential,Detached Dwelling,"Motive Power, Mobile"
 Demand,DD-D_WASH,Residential,Detached Dwelling,"Low Temperature Heat (< 100 C), Dishwashers"
 Demand,DD-FRIDG,Residential,Detached Dwelling,Refrigeration
+Demand,DD-HWATER_SC-WH_LOW,Residential,Detached Dwelling,"Low Temperature Heat (<100 C), Water Heating"
 Demand,DD-IT_ENT-ELCTR,Residential,Detached Dwelling,Electronics and Other Electrical Uses
 Demand,DD-LIGHT,Residential,Detached Dwelling,Lighting
 Demand,DD-PET-MTV_MOB,Residential,Detached Dwelling,"Motive Power, Mobile"
@@ -134,7 +132,6 @@ Demand,FOOD-BOILR-PH_INT,Industry,Food and Beverage,"Intermediate Heat (100-300 
 Demand,FOOD-BOILR-PH_LOW,Industry,Food and Beverage,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,FOOD-ELCTR-ELCTR,Industry,Food and Beverage,Electronics and Other Electrical Uses
 Demand,FOOD-FRIDG-FRIDG,Industry,Food and Beverage,Refrigeration
-Demand,FOOD-FURNC-PH_LOW,Industry,Food and Beverage,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,FOOD-IOVEN-CH_INT,Industry,Food and Beverage,"Intermediate Heat (100-300 C), Cooking"
 Demand,FOOD-LIGHT-LIGHT,Industry,Food and Beverage,Lighting
 Demand,FOOD-MOTOR-MTV_STA,Industry,Food and Beverage,"Motive Power, Stationary"
@@ -146,6 +143,7 @@ Demand,JD-C_WASH,Residential,Joined Dwelling,"Low Temperature Heat (<100 C), Clo
 Demand,JD-DSL-MTV_MOB,Residential,Joined Dwelling,"Motive Power, Mobile"
 Demand,JD-D_WASH,Residential,Joined Dwelling,"Low Temperature Heat (< 100 C), Dishwashers"
 Demand,JD-FRIDG,Residential,Joined Dwelling,Refrigeration
+Demand,JD-HWATER_SC-WH_LOW,Residential,Joined Dwelling,"Low Temperature Heat (<100 C), Water Heating"
 Demand,JD-IT_ENT-ELCTR,Residential,Joined Dwelling,Electronics and Other Electrical Uses
 Demand,JD-LIGHT,Residential,Joined Dwelling,Lighting
 Demand,JD-PET-MTV_MOB,Residential,Joined Dwelling,"Motive Power, Mobile"
@@ -156,16 +154,12 @@ Demand,JD-WH_LOW,Residential,Joined Dwelling,"Low Temperature Heat (<100 C), Wat
 Demand,MEAT-BOILR-PH_INT,Industry,Meat,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,MEAT-BOILR-PH_LOW,Industry,Meat,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,MEAT-FRIDG-FRIDG,Industry,Meat,Refrigeration
-Demand,MEAT-FURNC-PH_LOW,Industry,Meat,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,MEAT-HEATR-PH_LOW,Industry,Meat,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,MEAT-LIGHT-LIGHT,Industry,Meat,Lighting
 Demand,MEAT-MOTOR-MTV_STA,Industry,Meat,"Motive Power, Stationary"
-Demand,MEAT-SH_LOW,Industry,Meat,"Low Temperature Heat (<100 C), Space Heating"
 Demand,METH-FDSTK-FDSTK,Industry,Methanol,Feedstock
 Demand,METH-REFRM-PH_HIGH,Industry,Methanol,"High Temperature Heat (>300 C), Process Requirements"
-Demand,METH-SH_LOW,Industry,Methanol,"Low Temperature Heat (<100 C), Space Heating"
 Demand,MINE-BOILR-PH_INT,Industry,Mining,"Intermediate Heat (100-300 C), Process Requirements"
-Demand,MINE-BOILR-PH_LOW,Industry,Mining,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,MINE-ELCTR-ELCTR,Industry,Mining,Electronics and Other Electrical Uses
 Demand,MINE-ENGIN-MTV_STA,Industry,Mining,"Motive Power, Stationary"
 Demand,MINE-ICENG-MTV_MOB,Industry,Mining,"Motive Power, Mobile"
@@ -176,11 +170,9 @@ Demand,MNRL-BOILR-PH_INT,Industry,Non-Metallic Mineral Product Manufacturing,"In
 Demand,MNRL-BOILR-PH_LOW,Industry,Non-Metallic Mineral Product Manufacturing,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,MNRL-FURNC-PH_HIGH,Industry,Non-Metallic Mineral Product Manufacturing,"High Temperature Heat (>300 C), Process Requirements"
 Demand,MNRL-FURNC-PH_INT,Industry,Non-Metallic Mineral Product Manufacturing,"Intermediate Heat (100-300 C), Process Requirements"
-Demand,MNRL-FURNC-PH_LOW,Industry,Non-Metallic Mineral Product Manufacturing,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,MNRL-LIGHT-LIGHT,Industry,Non-Metallic Mineral Product Manufacturing,Lighting
 Demand,MNRL-MOTOR-MTV_STA,Industry,Non-Metallic Mineral Product Manufacturing,"Motive Power, Stationary"
 Demand,MNRL-PUMP-PUMP,Industry,Non-Metallic Mineral Product Manufacturing,Pumping
-Demand,MNRL-SH_LOW,Industry,Non-Metallic Mineral Product Manufacturing,"Low Temperature Heat (<100 C), Space Heating"
 Demand,NEWTECH-DEM,Commercial,NewTechs,NewTechs
 Demand,OTHR-BOILR-PH_INT,Industry,Other Industry,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,OTHR-BOILR-PH_LOW,Industry,Other Industry,"Low Temperature Heat (<100 C), Process Requirements"
@@ -188,30 +180,24 @@ Demand,OTHR-EFURNC-PH_HIGH,Industry,Other Industry,"High Temperature Heat (>300 
 Demand,OTHR-ELCTR-ELCTR,Industry,Other Industry,Electronics and Other Electrical Uses
 Demand,OTHR-FURNC-PH_HIGH,Industry,Other Industry,"High Temperature Heat (>300 C), Process Requirements"
 Demand,OTHR-FURNC-PH_INT,Industry,Other Industry,"Intermediate Heat (100-300 C), Process Requirements"
-Demand,OTHR-FURNC-PH_LOW,Industry,Other Industry,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,OTHR-HEATR-PH_INT,Industry,Other Industry,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,OTHR-HEATR-PH_LOW,Industry,Other Industry,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,OTHR-ICENG-MTV_MOB,Industry,Other Industry,"Motive Power, Mobile"
 Demand,OTHR-LIGHT-LIGHT,Industry,Other Industry,Lighting
 Demand,OTHR-MOTOR-MTV_STA,Industry,Other Industry,"Motive Power, Stationary"
-Demand,OTHR-SH_LOW,Industry,Other Industry,"Low Temperature Heat (<100 C), Space Heating"
 Demand,OTHR-UNALC-UNALC,Industry,Other Industry,Unallocated
 Demand,PULP-ACOMP-COMP_AIR,Industry,Pulp and Paper,Compressed Air
-Demand,PULP-BOILR-PH_HIGH,Industry,Pulp and Paper,"High Temperature Heat (>300 C), Process Requirements"
 Demand,PULP-BOILR-PH_INT,Industry,Pulp and Paper,"Intermediate Heat (100-300 C), Process Requirements"
-Demand,PULP-BOILR-PH_LOW,Industry,Pulp and Paper,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,PULP-BURNR-PH_LOW,Industry,Pulp and Paper,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,PULP-ELCTR-ELCTR,Industry,Pulp and Paper,Electronics and Other Electrical Uses
 Demand,PULP-FAN-FAN,Industry,Pulp and Paper,Fans
 Demand,PULP-FURNC-PH_HIGH,Industry,Pulp and Paper,"High Temperature Heat (>300 C), Process Requirements"
-Demand,PULP-FURNC-PH_LOW,Industry,Pulp and Paper,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,PULP-HEATX-PH_INT,Industry,Pulp and Paper,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,PULP-LIGHT-LIGHT,Industry,Pulp and Paper,Lighting
 Demand,PULP-MOTOR-MTV_STA,Industry,Pulp and Paper,"Motive Power, Stationary"
 Demand,PULP-PUMP-PUMP,Industry,Pulp and Paper,Pumping
 Demand,PULP-REFIN-REFIN,Industry,Pulp and Paper,Refiners
 Demand,PULP-SH_LOW,Industry,Pulp and Paper,"Low Temperature Heat (<100 C), Space Heating"
-Demand,STEEL-BOILR-PH_HIGH,Industry,Iron & Steel,"High Temperature Heat (>300 C), Process Requirements"
 Demand,STEEL-BOILR-PH_LOW,Industry,Iron & Steel,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,STEEL-BURNR-PH_INT,Industry,Iron & Steel,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,STEEL-EFURNC-ISTEEL,Industry,Iron & Steel,Iron and Steel Manufacturing
@@ -219,14 +205,12 @@ Demand,STEEL-ELCTR-ELCTR,Industry,Iron & Steel,Electronics and Other Electrical 
 Demand,STEEL-FRIDG-FRIDG,Industry,Iron & Steel,Refrigeration
 Demand,STEEL-FURNC-ISTEEL,Industry,Iron & Steel,Iron and Steel Manufacturing
 Demand,STEEL-FURNC-PH_HIGH,Industry,Iron & Steel,"High Temperature Heat (>300 C), Process Requirements"
-Demand,STEEL-FURNC-PH_LOW,Industry,Iron & Steel,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,STEEL-FURNC-RSTEEL,Industry,Iron & Steel,Recycled Steel
 Demand,STEEL-HEATR-PH_LOW,Industry,Iron & Steel,"Low Temperature Heat (<100 C), Process Requirements"
 Demand,STEEL-IOVEN-PH_HIGH,Industry,Iron & Steel,"High Temperature Heat (>300 C), Process Requirements"
 Demand,STEEL-LIGHT-LIGHT,Industry,Iron & Steel,Lighting
 Demand,STEEL-MOTOR-ISTEEL,Industry,Iron & Steel,Iron and Steel Manufacturing
 Demand,STEEL-MOTOR-MTV_STA,Industry,Iron & Steel,"Motive Power, Stationary"
-Demand,STEEL-SH_LOW,Industry,Iron & Steel,"Low Temperature Heat (<100 C), Space Heating"
 Demand,T_C_CAR,Transport,Road Transport,Light Commercial Vehicle
 Demand,T_F_DSHIP,Transport,Sea Transport,Domestic Shipping
 Demand,T_F_HTRK,Transport,Road Transport,Heavy Truck
@@ -243,7 +227,6 @@ Demand,T_P_RAIL,Transport,Rail Transport,Passenger Rail
 Demand,UREA-COMPR-MTV_STA,Industry,Urea,"Motive Power, Stationary"
 Demand,UREA-FDSTK-FDSTK,Industry,Urea,Feedstock
 Demand,UREA-REFRM-PH_HIGH,Industry,Urea,"High Temperature Heat (>300 C), Process Requirements"
-Demand,UREA-SH_LOW,Industry,Urea,"Low Temperature Heat (<100 C), Space Heating"
 Demand,WOOD-ACOMP-COMP_AIR,Industry,Wood Products,Compressed Air
 Demand,WOOD-BOILR-PH_INT,Industry,Wood Products,"Intermediate Heat (100-300 C), Process Requirements"
 Demand,WOOD-BOILR-PH_LOW,Industry,Wood Products,"Low Temperature Heat (<100 C), Process Requirements"
@@ -256,4 +239,3 @@ Demand,WOOD-LIGHT-LIGHT,Industry,Wood Products,Lighting
 Demand,WOOD-MOTOR-MTV_STA,Industry,Wood Products,"Motive Power, Stationary"
 Demand,WOOD-PUMP-PUMP,Industry,Wood Products,Pumping
 Demand,WOOD-REFIN-REFIN,Industry,Wood Products,Refiners
-Demand,WOOD-SH_LOW,Industry,Wood Products,"Low Temperature Heat (<100 C), Space Heating"

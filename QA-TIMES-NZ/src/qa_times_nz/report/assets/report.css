@@ -11,6 +11,8 @@ th,td {padding:12px;border-bottom:1px solid #e1e8e8} th {text-align:left}
 details {margin-top:20px}
 summary {cursor:pointer;font-weight:600;padding:12px 0}
 .table-scroll {overflow:auto;max-height:480px}
+.detail-scroll {max-height:320px}
+tr.year-2023 td {background:#fde8e8}
 .table-scroll thead th {position:sticky;top:0;background:white}
 caption {text-align:left;padding:12px 0;font-weight:600}
 tr.over-tolerance {background:#fff0dc}
@@ -34,5 +36,7 @@ nav[aria-label$="sections"] a {padding:10px 8px}
 nav[aria-label$="sections"] a {white-space:normal}
 nav a {line-height:20px;white-space:nowrap}
 .report-section {scroll-margin-top:132px}
+.subheader {margin:32px 0 0;padding-bottom:6px;border-bottom:2px solid #164057;color:#164057}
+nav[aria-label$="sections"] .nav-heading {padding:14px 8px 4px;font-weight:600;color:#164057}
 @media (max-width:800px) {.section-page {grid-template-columns:1fr}
 nav[aria-label$="sections"] {position:static}}

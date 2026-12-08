@@ -65,7 +65,11 @@ from prepare_times_nz.utilities.filepaths import (
 DOIT_CONFIG = {
     "verbosity": 2,
     "dep_file": ".cache/doit/db",
-    "default_tasks": ["stage_5_build_excel", "postprocessing_metadata"],
+    "default_tasks": [
+        "stage_5_build_excel",
+        "postprocessing_metadata",
+        "postprocessing_calibration",  # observed demand read by qa-times-nz generate_qa
+    ],
 }
 
 # Pattern to identify datasets
@@ -580,6 +584,7 @@ def task_postprocessing_metadata() -> dict:
         ASSUMPTIONS / "reporting/distribution_processes.csv",
         ASSUMPTIONS / "reporting/production_processes.csv",
         ASSUMPTIONS / "reporting/battery_processes.csv",
+        ASSUMPTIONS / "reporting/grid_processes.csv",
         ASSUMPTIONS / "reporting/closure_processes.csv",
         ASSUMPTIONS / "reporting/dummy_processes.csv",
         ASSUMPTIONS / "reporting/emissions_commodities.csv",
@@ -605,6 +610,7 @@ def task_postprocessing_metadata() -> dict:
         ],
         "targets": [
             metadata_dir / "demand_processes.csv",
+            metadata_dir / "demand_process_outputs.csv",
             metadata_dir / "demand_commodities.csv",
             metadata_dir / "energy_commodities.csv",
             metadata_dir / "distribution_processes.csv",
@@ -615,6 +621,7 @@ def task_postprocessing_metadata() -> dict:
             metadata_dir / "timeslices.csv",
             metadata_dir / "primary_production_processes.csv",
             metadata_dir / "battery_processes.csv",
+            metadata_dir / "grid_processes.csv",
             metadata_dir / "technical_processes.csv",
             metadata_dir / "dummy_processes.csv",
             metadata_dir / "emissions_commodities.csv",
@@ -635,5 +642,28 @@ def task_postprocessing_metadata() -> dict:
             "stage_2_baseyear:settings/load_curves",
             "stage_3_scenarios:electricity_electricity_new_gen_tech",
         ],
+        "clean": True,
+    }
+
+
+def task_postprocessing_calibration() -> dict:
+    """Publish the MBIE balance demand table labelled for calibration checks."""
+    script = (
+        PREP_LOCATION / "scripts/reporting_metadata/build_mbie_balance_calibration.py"
+    )
+    concordance_dir = CONCORDANCES / "mbie_balance_calibration"
+    return {
+        "actions": [_run(str(script))],
+        "file_dep": [
+            script,
+            _intermediate_out("mbie/energy_balance.csv", S1_DIR),
+            *_files_in_path(concordance_dir),
+        ],
+        "targets": [
+            DATA_INTERMEDIATE
+            / "historical_calibration"
+            / "mbie_gross_demand_balance_calibration.csv"
+        ],
+        "task_dep": ["stage_1_extract:extract_mbie_data"],
         "clean": True,
     }
