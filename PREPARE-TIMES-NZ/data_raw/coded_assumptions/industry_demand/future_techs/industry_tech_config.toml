@@ -35,7 +35,7 @@ TechCode = "HPPH"
 Technology = "Heat Pump (process heat)"
 TechnologyGroup = "Heat/Cooling Devices"
 EndUse = ["PH_LOW"] # low process heat
-ReplacedTechs = ["BOILR", "BURNR", "FURNC"]
+ReplacedTechs = ["BOILR", "BURNR", "FURNC", "HEATR"]
 InputFuel = ["ELC"]
 Sectors = ["DARY", "FOOD", "MEAT", "MNRL", "OTHR", "PULP", "STEEL"]
 
