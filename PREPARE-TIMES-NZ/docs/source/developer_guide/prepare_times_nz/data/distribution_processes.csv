@@ -173,6 +173,9 @@ FTE_TRASOL,Transport,SOLAR,Distribution
 FTE_TRAWIN,Transport,WIND,Distribution
 FTE_TRAWOD,Transport,WOOD,Distribution
 FTE_TRAWODWST,Transport,WOOD WASTE,Distribution
+FTE_TRA_CHG_BUS,Transport,ELECTRICITY,Distribution
+FTE_TRA_CHG_FREIGHT,Transport,ELECTRICITY,Distribution
+FTE_TRA_CHG_LPV,Transport,ELECTRICITY,Distribution
 G_ELC_HV,Electricity distribution,ELECTRICITY,Distribution
 G_ELC_LV,Electricity distribution,ELECTRICITY,Distribution
 LNGPORTSML,LNG Ports,LNG,Distribution
