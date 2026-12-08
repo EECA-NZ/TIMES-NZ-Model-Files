@@ -205,6 +205,9 @@ TRASOL,Solar,Renewable,Energy
 TRAWIN,Wind,Renewable,Energy
 TRAWOD,Wood,Renewable,Energy
 TRAWODWST,Wood waste,Renewable,Energy
+TRA_CHG_BUS,Electricity,Electricity,Energy
+TRA_CHG_FREIGHT,Electricity,Electricity,Energy
+TRA_CHG_LPV,Electricity,Electricity,Energy
 WIN,Wind,Renewable,Energy
 WOD,Wood,Renewable,Energy
 WODWST,Wood waste,Renewable,Energy
