@@ -1,60 +1,75 @@
 # Electricity charging curves
 
-Road vehicle charging uses night-biased electricity profiles with limited additional
-shifting to night. This replaces the flat charging assumption, which can overstate
-the contribution of electrification to electricity system peaks. Annual transport
-service demand and vehicle energy efficiency are retained.
+From 2024, the model assumes more road vehicle charging happens at night rather
+than spreading it evenly across the day. This changes when vehicles charge, not
+how much electricity they need. In the 2023 base year, the
+model keeps charging flat for calibration.
 
-## Source and transformation
+1. **Starting mix:** Use the home-charging pattern from the Residential Baseline
+   Study (RBS), a flat pattern (the same charging rate each hour), or a blend of
+   the two.
+2. **Shift to night before optimisation:** Move a set share of daytime and peak
+   charging energy to night. This gives each vehicle group its baseline pattern.
+3. **Extra shift the model can choose:** Let the model move up to a set share of
+   the remaining daytime and peak charging energy to night.
 
-LPV profiles come from the **NZ Transport** category in the RBS 2.0 power-demand
-dataset, completed in 2022. The repository holds the extracted data in
+These settings vary by vehicle group but stay the same from 2024 onwards in
+both islands and across all scenarios.
+
+## Where the charging pattern comes from
+
+For light passenger vehicles (LPVs), we use the RBS's modelled home-charging
+pattern for 2023. The study tells us when charging happens, not how much
+electricity vehicles use in our model. The pattern comes from the **NZ Transport**
+category in the RBS 2.0 power-demand dataset, completed in 2022. The repository
+holds the extracted data in
 `data_raw/external_data/res_baseline_study/power_demand_by_time_of_use_data.parquet`.
-The [source workbook](https://www.energyrating.gov.au/sites/default/files/2022-12/power_demand_by_time_of_use_data.xlsx)
-provides typical hourly profiles by season and weekday/weekend, including projections
-to 2040. Its Transport category represents **EV charging at home**, rather than all
-LPV charging or travel. The accompanying RBS notes identify AEMO's 2021 Integrated
-System Plan as the source for EV charging profiles.
+The source workbook[^rbs_workbook] provides typical hourly patterns by season and
+for weekdays and weekends, including projections to 2040. It covers **EV charging
+at home**, not all charging or travel. The accompanying RBS notes identify AEMO's
+2021 Integrated System Plan as the source for EV charging profiles.
 
-We select the model base-year profile (2023, a modelled projection in this vintage),
-average hourly power within each TIMES timeslice, multiply by the corresponding
-year fraction, and normalise to annual shares. We use the shape only, not RBS's
-absolute energy demand. The prepared curve is held constant from 2024 onwards,
-in both islands and all scenarios. The base year retains flat charging for calibration.
+[^rbs_workbook]: RBS 2.0 power-demand workbook: <https://www.energyrating.gov.au/sites/default/files/2022-12/power_demand_by_time_of_use_data.xlsx>.
 
-## Draft judgement assumptions
+## Draft assumptions by vehicle group
 
 The following defaults are modelling judgements, not estimates of observed charging
 behaviour. Values are held in
 `data_raw/coded_assumptions/transport_demand/charging_curves.csv`.
 
-| Vehicle group | Flat share blended with RBS | Baseline shift of day/peak energy to night | Maximum additional shift of remaining day/peak energy |
+| Vehicle group | Starting mix (% flat, rest RBS) | Shift to night before optimisation (% of daytime and peak charging) | Extra shift the model can choose (% of remaining daytime and peak charging) |
 | --- | ---: | ---: | ---: |
 | LPVs and motorcycles | 0% | 50% | 20% |
 | Light commercial vehicles and light, medium and heavy trucks | 50% | 25% | 10% |
 | Buses | 100% | 25% | 10% |
 
-The flat component allocates energy in proportion to timeslice hours. Freight blends
-that flat curve with RBS to represent less concentrated charging, while buses use
-the flat starting curve because home charging is a weak proxy for bus operations.
-Motorcycles use the LPV profile as a simple proxy.
+Freight blends the flat and home-charging patterns to spread charging more evenly.
+Buses start with a flat pattern because home charging is a poor guide to bus
+operations. Motorcycles use the same pattern as light passenger vehicles.
 
-First, the baseline shift moves the stated share of both daytime and peak energy
-to night within the same season and day type. The model may then shift up to the
-additional percentage of each remaining non-night slice to that group's night slice.
-It cannot increase daytime or peak charging above the baseline, move charging
-between seasons or weekday/weekend groups, or discharge vehicles to the grid.
+The model uses three charging periods: **day (07:00–18:00)**, **peak
+(18:00–19:00)** and **night (19:00–07:00)**. Charging can move only to night within
+the same season and the same weekday or weekend group. The model cannot move
+charging back into daytime or peak hours or send electricity from vehicles to the
+grid.
 
-For illustration, a flat starting profile has 50% night charging with the current
-12-hour night definition. The LPV shift assumptions would increase that to 75% in
-the baseline and allow up to 80% after optimisation. Actual LPV shares reflect the
-RBS shape and therefore differ from this illustration.
+For example, freight starts with a 50/50 blend of the flat and RBS patterns. For
+every 100 units of daytime and peak charging energy in that blend, we move 25
+units to night before optimisation. The model can then move up to 7.5 more units
+to night (10% of the 75 remaining).
 
-Night means the model's existing **19:00–07:00** slice; day is 07:00–18:00 and peak
-is 18:00–19:00. Peak avoidance reduces charging in the model peak slice, without
-assuming that every vehicle can avoid it completely.
+## What this does not capture
 
-## Model representation
+These assumptions do not represent depot schedules, charger power limits, trip
+availability, or future changes in charging behaviour. They should be revisited
+when measured fleet charging profiles become available. We need to run the model
+to estimate the effects on peak capacity, system cost and electrification.
+
+## Implementation details
+
+To turn the 2023 RBS pattern into annual energy shares, we average the hourly
+power within each TIMES timeslice, multiply by that timeslice's share of the year,
+and scale the results so they sum to 100%.
 
 The approach follows water heating's principle of an exogenous limit on flexible
 load. For transport, bounded electricity flow fractions implement the shift directly;
@@ -80,8 +95,3 @@ Charging definitions and bounds are exported in the common `Scen_LoadCurve`
 workbook, which must accompany the transport workbooks. Preparation validates
 complete hourly source coverage, non-negative power, normalised year fractions,
 and assumption ranges before writing the curves.
-
-These assumptions do not represent depot schedules, charger power limits, trip
-availability, or future changes in charging behaviour. They should be revisited
-when measured fleet charging profiles become available. Model solves are needed
-to quantify the effect on peak capacity, system cost and electrification.
