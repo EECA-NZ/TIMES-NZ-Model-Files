@@ -37,8 +37,8 @@ def _read(path: Path, columns: list[str], key: list[str]) -> pd.DataFrame:
 def load_observed(path: Path = OBSERVED_PATH) -> pd.DataFrame:
     """Read the PREPARE calibration table; it must hold a single unit."""
     frame = _read(path, [*OBSERVED_KEY, "Unit", "Value"], OBSERVED_KEY)
-    if frame.Unit.nunique() != 1:
-        raise ValueError(f"Expected one unit in {path}: {sorted(frame.Unit.unique())}")
+    if set(frame.Unit) != {"Gross PJ"}:
+        raise ValueError(f"Expected Gross PJ in {path}: {sorted(frame.Unit.unique())}")
     return frame.astype({"Year": int, "Value": float})
 
 
