@@ -28,7 +28,7 @@ def build_balance_calibration(
     fuel_map: pd.DataFrame,
     unit: str = "Gross PJ",
 ) -> pd.DataFrame:
-    """Return the MBIE balance demand rows labelled with TIMES calibration groups.
+    """Return MBIE demand and international bunkers labelled for TIMES calibration.
 
     Every balance entry and fuel must appear in its map, so a new MBIE
     category fails here instead of being dropped. Only `unit` rows are kept
@@ -49,7 +49,9 @@ def build_balance_calibration(
     if unmapped_fuels:
         raise ValueError("Unmapped MBIE fuels: " + ", ".join(sorted(unmapped_fuels)))
 
-    demand_entries = sector_map.loc[sector_map["BalanceCategory"] == "Demand"]
+    demand_entries = sector_map.loc[
+        sector_map["BalanceCategory"].isin(["Demand", "International transport"])
+    ]
     blank = demand_entries.loc[
         demand_entries[["SectorGroup", "CalibrationSector"]].isna().any(axis=1),
         "Entry",

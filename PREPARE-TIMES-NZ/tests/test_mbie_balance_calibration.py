@@ -60,6 +60,45 @@ def test_demand_entry_without_group_raises():
         )
 
 
+def test_adds_international_bunkers_to_domestic_transport_by_fuel():
+    sectors = pd.DataFrame(
+        {
+            "Entry": ["Transport", "International transport"],
+            "BalanceCategory": ["Demand", "International transport"],
+            "SectorGroup": "Transport",
+            "CalibrationSector": "Transport",
+        }
+    )
+    fuels = pd.DataFrame(
+        {
+            "Fuel": ["Av. Fuel/Kero", "Fuel Oil", "Diesel", "Others"],
+            "CalibrationFuel": ["Jet fuel", "Fuel oil", "Diesel", "Other fuels"],
+        }
+    )
+    data = balance(
+        [
+            ("Transport", "Av. Fuel/Kero", 2.0),
+            ("International transport", "Av. Fuel/Kero", 4.0),
+            ("Transport", "Fuel Oil", 1.0),
+            ("International transport", "Fuel Oil", 3.0),
+            ("International transport", "Diesel", 0.5),
+            ("International transport", "Others", 0.25),
+        ]
+    )
+
+    result = build_balance_calibration(data, sectors, fuels)
+
+    assert set(zip(result.SectorGroup, result.CalibrationSector)) == {
+        ("Transport", "Transport")
+    }
+    assert result.set_index("CalibrationFuel").Value.to_dict() == {
+        "Jet fuel": 6.0,
+        "Fuel oil": 4.0,
+        "Diesel": 0.5,
+        "Other fuels": 0.25,
+    }
+
+
 def test_unmapped_entry_or_fuel_raises():
     with pytest.raises(ValueError, match="Unmapped MBIE entries: Mining"):
         build_balance_calibration(

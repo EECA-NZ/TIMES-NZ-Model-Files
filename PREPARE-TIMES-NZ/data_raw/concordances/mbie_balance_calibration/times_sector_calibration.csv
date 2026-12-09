@@ -14,10 +14,10 @@ Commercial,WSR,Commercial,
 "Agriculture, Forestry, and Fishing",Other Agriculture,Agriculture,
 "Agriculture, Forestry, and Fishing",Forestry and Logging,Forestry and Logging,
 "Agriculture, Forestry, and Fishing","Fishing, Hunting and Trapping",Fishing,
-Transport,Air Transport,Transport,Model may include international transport; MBIE side excludes it for now
+Transport,Air Transport,Transport,Includes domestic and international aviation
 Transport,Rail Transport,Transport,
 Transport,Road Transport,Transport,
-Transport,Sea Transport,Transport,Model may include international transport; MBIE side excludes it for now
+Transport,Sea Transport,Transport,Includes domestic and international shipping
 Industry,Dairy,Food Processing,
 Industry,Meat,Food Processing,
 Industry,Food and Beverage,Food Processing,

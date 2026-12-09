@@ -15,7 +15,7 @@ Basic Metals,Demand,Industry,OtherIndustry,Lumped block: group total only
 Textiles,Demand,Industry,OtherIndustry,Lumped block
 Mechanical/Electrical Equipment,Demand,Industry,OtherIndustry,Lumped block
 Non-energy use,Non-energy,,,Not compared for now; handle separately
-International transport,International transport,,,handle separately
+International transport,International transport,Transport,Transport,Bunker fuels added to match model transport demand
 Unallocated,Demand,Industry,OtherIndustry,Lumped block: MBIE balance table lists this under Industrial; model puts it in Other Industry
 Cogeneration,Transformation,,,
 Electricity generation,Transformation,,,

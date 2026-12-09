@@ -16,6 +16,10 @@ The report reads observed MBIE demand from
 PREPARE `doit` run builds (task `postprocessing_calibration`). Run PREPARE
 first.
 
+For calibration only, observed Transport demand includes both MBIE's domestic
+`Transport` and `International transport` (bunker fuel) rows, summed by fuel to
+match the model's transport scope.
+
 From the repository root:
 
 ```bash
