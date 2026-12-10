@@ -159,9 +159,10 @@ def render_calibration_page(table, labels):
         '<nav aria-label="Calibration sections"><strong>Page contents</strong>'
         f'{links}</nav><div class="page-content">'
         "<p>Annual demand compared with the MBIE energy balance (gross PJ). "
-        "Comparisons are made at the CalibrationSector level, which is the highest "
+        "Comparisons are made at the <code>CalibrationSector</code> level, which is the highest "
         "level of sectoral detail shared by TIMES-NZ and the MBIE balance tables. "
-        "Individual differences are listed under each summary table. "
-        "Base year differences are highlighted."
+        "Individual differences are listed under each summary table."
+        "<br><br>"
+        "Transport data includes international demand for aviation and shipping."
         f"</p>{sections}</div></div>"
     )

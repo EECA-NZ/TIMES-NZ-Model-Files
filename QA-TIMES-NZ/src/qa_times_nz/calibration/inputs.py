@@ -37,8 +37,8 @@ def _read(path: Path, columns: list[str], key: list[str]) -> pd.DataFrame:
 def load_observed(path: Path = OBSERVED_PATH) -> pd.DataFrame:
     """Read the PREPARE calibration table; it must hold a single unit."""
     frame = _read(path, [*OBSERVED_KEY, "Unit", "Value"], OBSERVED_KEY)
-    if frame.Unit.nunique() != 1:
-        raise ValueError(f"Expected one unit in {path}: {sorted(frame.Unit.unique())}")
+    if set(frame.Unit) != {"Gross PJ"}:
+        raise ValueError(f"Expected Gross PJ in {path}: {sorted(frame.Unit.unique())}")
     return frame.astype({"Year": int, "Value": float})
 
 
@@ -55,7 +55,10 @@ def load_concordances(directory: Path = CONCORDANCE_DIR) -> tuple[pd.DataFrame, 
 
 def load_model_demand(selected: dict) -> pd.DataFrame:
     """Read one resolved input's labelled energy demand for its scenario."""
-    path = selected["result_root"] / "labelled/energy_demand.parquet"
+    relative = "labelled/energy_demand.parquet"
+    if relative not in selected["files"]:
+        raise ValueError(f"{relative} is not declared in {selected['manifest_path']}")
+    path = selected["result_root"] / relative
     if not path.is_file():
         raise FileNotFoundError(f"Missing labelled energy demand: {path}")
     frame = pd.read_parquet(path, columns=MODEL_COLUMNS)

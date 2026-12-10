@@ -16,18 +16,26 @@ The report reads observed MBIE demand from
 PREPARE `doit` run builds (task `postprocessing_calibration`). Run PREPARE
 first.
 
+For calibration only, observed Transport demand includes both MBIE's domestic
+`Transport` and `International transport` (bunker fuel) rows, summed by fuel to
+match the model's transport scope.
+
 From the repository root:
 
 ```bash
 uv run qa-times-nz generate_qa
 ```
 
-This writes `build/TIMES-QA-<baseline label> vs <candidate label>.html` and a matching `... comparisons.csv` and `... calibration.csv` (full-grain calibration table)
-inside `QA-TIMES-NZ/`. The HTML contains embedded SVG charts, expandable data
-tables and selected input identities; it can be shared and
-opened offline. The CSV keeps exact prepared values, canonical scenario IDs,
-candidate-minus-baseline differences, percentage changes and
-nullable tolerance assessments.
+This writes three files in `QA-TIMES-NZ/build/`, all ignored by Git:
+
+- `TIMES-QA-<baseline label> vs <candidate label>.html`: a shareable report with
+  embedded SVG charts, expandable data tables and selected input identities.
+  It can be opened offline.
+- `TIMES-QA-<baseline label> vs <candidate label> comparisons.csv`: exact prepared
+  values, canonical scenario IDs, candidate-minus-baseline differences,
+  percentage changes and nullable tolerance assessments.
+- `TIMES-QA-<baseline label> vs <candidate label> calibration.csv`: the full-grain
+  calibration table with observed MBIE demand and demand from both scenarios.
 
 The report retains the former demo's Summary, Electricity, Oil and gas,
 Renewables and Emissions pages. It reads prepared summary totals and breakdowns
@@ -46,7 +54,8 @@ Renewable generation and TFEC shares use the same relative tolerance as the othe
 annual metrics. For example, a baseline of 63% and candidate of 76% differ by
 13 percentage points and 20.63% relative, exceeding a 5% tolerance. The report
 reads prepared `%` rows, shows absolute differences in percentage points and
-identifies their units in the CSV's `DifferenceUnit` column. Calibration is step 6.
+identifies their units in the comparisons CSV's `DifferenceUnit` column.
+Calibration is step 6.
 
 For a separate developer comparison:
 
