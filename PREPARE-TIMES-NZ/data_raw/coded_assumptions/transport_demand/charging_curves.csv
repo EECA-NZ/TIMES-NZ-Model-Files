@@ -1,0 +1,4 @@
+ChargingGroup,FlatShare,BaselineNightShift,AdditionalNightShift
+LPV,0,0.5,0.2
+Freight,0.5,0.25,0.1
+Bus,1,0.25,0.1

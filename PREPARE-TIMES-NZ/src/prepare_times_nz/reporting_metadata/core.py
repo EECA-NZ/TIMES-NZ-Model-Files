@@ -15,6 +15,8 @@ CODE_COLUMNS = {
     "Commodity",
     "CommodityOut",
     "TimeSlice",
+    "TimesliceInputCommodity",
+    "TimesliceOutputCommodity",
     "SeasonCode",
     "DayTypeCode",
     "DayNightCode",
@@ -55,7 +57,17 @@ def build_energy_commodities(
     result = result.rename(columns={"CommodityCode": "Commodity", "Commodity": "Fuel"})
     additions = pd.DataFrame(
         {
-            "Commodity": ["ELCDD", "ELCHV", "NGADD", "BIMDD", "FSTKNGA", "FSTKCOA"],
+            "Commodity": [
+                "ELCDD",
+                "ELCHV",
+                "NGADD",
+                "BIMDD",
+                "FSTKNGA",
+                "FSTKCOA",
+                "TRA_CHG_LPV",
+                "TRA_CHG_FREIGHT",
+                "TRA_CHG_BUS",
+            ],
             "Fuel": [
                 "Electricity",
                 "Electricity",
@@ -63,6 +75,9 @@ def build_energy_commodities(
                 "Biomethane",
                 "Natural gas",
                 "Coal",
+                "Electricity",
+                "Electricity",
+                "Electricity",
             ],
         }
     )

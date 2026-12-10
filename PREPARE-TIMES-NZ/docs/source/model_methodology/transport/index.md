@@ -9,6 +9,7 @@ overview
 baseyear_demand
 existing_technologies
 new_technologies
+load_curves
 appendix
 
 

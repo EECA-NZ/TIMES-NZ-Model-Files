@@ -39,7 +39,14 @@ def test_build_energy_commodities_includes_generic_sectoral_and_distribution_cod
 
     result = build_energy_commodities(fuels, sectors)
 
-    assert set(result["Commodity"]) >= {"ELC", "INDELC", "ELCDD"}
+    assert set(result["Commodity"]) >= {
+        "ELC",
+        "INDELC",
+        "ELCDD",
+        "TRA_CHG_LPV",
+        "TRA_CHG_FREIGHT",
+        "TRA_CHG_BUS",
+    }
     assert result.loc[result["Commodity"] == "ELC", "Fuel"].item() == "Electricity"
     classifications = result.set_index("Commodity")["Renewable"]
     assert classifications[["ELC", "INDELC", "ELCDD", "ELCHV"]].eq("Electricity").all()
@@ -64,16 +71,25 @@ def test_build_distribution_processes_labels_generated_and_declared_rows():
     sectors = pd.DataFrame({"SectorCode": ["IND"], "Sector": ["Industry"]})
     extra = pd.DataFrame(
         {
-            "Process": ["G_ELC_HV"],
-            "Sector": ["Electricity distribution"],
+            "Process": ["FTE_TRA_CHG_Bus"],
+            "Sector": ["Transport"],
             "Commodity": ["Electricity"],
             "ProcessGroup": ["Distribution"],
+            "TimesliceInputCommodity": ["TraElc"],
+            "TimesliceOutputCommodity": ["TRA_CHG_Bus"],
+            "TimesliceLabel": ["Bus charging"],
         }
     )
 
-    result = build_distribution_processes(fuels, sectors, extra)
+    result = uppercase_codes(build_distribution_processes(fuels, sectors, extra))
 
-    assert set(result["Process"]) == {"FTE_INDELC", "G_ELC_HV"}
+    assert set(result["Process"]) == {"FTE_INDELC", "FTE_TRA_CHG_BUS"}
+    charging = result.set_index("Process")
+    assert charging.loc[
+        "FTE_TRA_CHG_BUS",
+        ["TimesliceInputCommodity", "TimesliceOutputCommodity", "TimesliceLabel"],
+    ].tolist() == ["TRAELC", "TRA_CHG_BUS", "Bus charging"]
+    assert pd.isna(charging.loc["FTE_INDELC", "TimesliceLabel"])
 
 
 def test_build_declaration_units_forwards_inherited_cells_before_selecting_fields():
