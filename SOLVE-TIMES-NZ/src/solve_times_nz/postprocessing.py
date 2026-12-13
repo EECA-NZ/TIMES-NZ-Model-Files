@@ -187,6 +187,49 @@ def electricity_demand_by_timeslice(
     """Publish electricity demand as average GW for each non-base-year slice."""
     demand = energy_demand(results, metadata_dir)
     demand = demand[demand["Fuel"] == "Electricity"]
+    charging = results.iloc[:0]
+    distribution_path = metadata_dir / "distribution_processes.csv"
+    if distribution_path.is_file():
+        mappings = (
+            pd.read_csv(distribution_path)
+            .reindex(
+                columns=[
+                    "Process",
+                    "TimesliceInputCommodity",
+                    "TimesliceOutputCommodity",
+                    "TimesliceLabel",
+                ]
+            )
+            .dropna()
+            .rename(columns={"TimesliceInputCommodity": "Commodity"})
+        )
+        if not mappings.empty:
+            charging = results[results["Attribute"].eq("VAR_FIn")].merge(
+                mappings, on=["Process", "Commodity"], validate="many_to_one"
+            )
+    if not charging.empty:
+        # Count charging at the grid input, not again at the vehicle input.
+        vehicle_inputs = demand["Sector"].eq("Road Transport") & demand[
+            "Commodity"
+        ].isin(charging["TimesliceOutputCommodity"])
+        labels = charging["TimesliceLabel"]
+        charging = _with_value(charging, "Energy demand", "PJ").assign(
+            ProcessGroup="Distribution",
+            SectorGroup="Transport",
+            Sector="Road Transport",
+            EnduseGroup="Road vehicle charging",
+            EndUse=labels,
+            TechnologyGroup="EV charging",
+            Technology=labels,
+            ClassificationSource="Road charging feeder",
+            ClassificationMethod="Declared",
+            Fuel="Electricity",
+            Renewable="Electricity",
+            CommodityGroup="Energy",
+        )
+        demand = pd.concat(
+            [demand[~vehicle_inputs], charging.reindex(columns=demand.columns)]
+        )
     if (demand["TimeSlice"] == "ANNUAL").any():
         raise ValueError(
             "Electricity demand processes must not use the ANNUAL timeslice"

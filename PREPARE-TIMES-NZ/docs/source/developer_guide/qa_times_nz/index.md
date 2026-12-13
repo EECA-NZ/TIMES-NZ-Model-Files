@@ -24,7 +24,7 @@ The command prints the resolved baseline and candidate, then writes three files 
 | `TIMES-QA-<baseline label> vs <candidate label> comparisons.csv` | The same values in long form for Excel or other tools: baseline, candidate, difference, percentage change and tolerance result for every row. |
 | `TIMES-QA-<baseline label> vs <candidate label> calibration.csv` | The full-grain calibration table behind the calibration page: observed MBIE and both inputs' demand in PJ by sector group, calibration sector, calibration fuel and period. |
 
-All three files are ignored by Git and overwritten on subsequent runs with the same labels.
+Reports with the same labels are overwritten each run, and are not artefacts we currently store. All three files are Git-ignored.
 
 ## Choose what to compare
 

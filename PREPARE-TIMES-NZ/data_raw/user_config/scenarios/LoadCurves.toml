@@ -32,3 +32,27 @@ Description  = "Defines annual electricity demand timeslices or load curve for r
 SheetName    = "RES"
 TagName      = "TFM_INS"
 DataLocation = "data_intermediate/stage_4_veda_format/scen_com_fr/com_fr_residential.csv"
+
+[TransportChargingCommodities]
+Description = "Annual charged electricity for road vehicle groups"
+SheetName = "TRA"
+TagName = "FI_Comm"
+DataLocation = "data_intermediate/stage_4_veda_format/scen_com_fr/charging_commodities.csv"
+
+[TransportChargingProcesses]
+Description = "Time-of-day charging feeders for road vehicles"
+SheetName = "TRA"
+TagName = "FI_Process"
+DataLocation = "data_intermediate/stage_4_veda_format/scen_com_fr/charging_processes.csv"
+
+[TransportChargingParameters]
+Description = "Lossless charging timing links; vehicle efficiency includes charging energy"
+SheetName = "TRA"
+TagName = "FI_T"
+DataLocation = "data_intermediate/stage_4_veda_format/scen_com_fr/charging_parameters.csv"
+
+[TransportChargingBounds]
+Description = "Charging profiles with capped additional shifting to night, common to all scenarios"
+SheetName = "TRA"
+TagName = "TFM_INS"
+DataLocation = "data_intermediate/stage_4_veda_format/scen_com_fr/charging_bounds.csv"

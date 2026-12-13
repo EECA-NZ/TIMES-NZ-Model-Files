@@ -307,6 +307,9 @@ def test_core_outputs_apply_prep_metadata(tmp_path):
 
 def test_demand_timeslice_outputs_use_prep_year_fractions(tmp_path):
     _metadata(tmp_path)
+    pd.DataFrame({"Process": ["OLD_FEEDER"], "Commodity": ["Electricity"]}).to_csv(
+        tmp_path / "distribution_processes.csv", index=False
+    )
     results = pd.DataFrame(
         {
             "Attribute": ["VAR_FIn", "VAR_FOut"] * 2,
@@ -339,6 +342,57 @@ def test_demand_timeslice_outputs_use_prep_year_fractions(tmp_path):
             "Value": pytest.approx(2 * expected_gw),
         }
     ]
+
+
+@pytest.mark.parametrize("vehicle_slice", ["ANNUAL", "SUM-WK-D"])
+def test_road_charging_timeslices_count_grid_input_once(tmp_path, vehicle_slice):
+    _metadata(tmp_path)
+    pd.DataFrame(
+        [
+            ("EV", "Road Transport", "Bus", "High"),
+            ("LEGACY_EV", "Road Transport", "Car", "Low"),
+        ],
+        columns=["Process", "Sector", "EndUse", "Utilisation"],
+    ).to_csv(tmp_path / "demand_processes.csv", index=False)
+    pd.DataFrame(
+        {"Commodity": ["GRID_ELC", "BUS_ELC"], "Fuel": ["Electricity"] * 2}
+    ).to_csv(tmp_path / "energy_commodities.csv", index=False)
+    pd.DataFrame(
+        [("CHARGER", "GRID_ELC", "BUS_ELC", "Bus charging")],
+        columns=[
+            "Process",
+            "TimesliceInputCommodity",
+            "TimesliceOutputCommodity",
+            "TimesliceLabel",
+        ],
+    ).to_csv(tmp_path / "distribution_processes.csv", index=False)
+    results = pd.DataFrame(
+        [
+            ("VAR_FIn", "LEGACY_EV", "GRID_ELC", "SUM-WK-D", 2023, 1.0),
+            ("VAR_FIn", "LEGACY_EV", "GRID_ELC", "SUM-WK-D", 2024, 1.0),
+            ("VAR_FIn", "EV", "BUS_ELC", vehicle_slice, 2024, 2.0),
+            ("VAR_FIn", "CHARGER", "GRID_ELC", "SUM-WK-D", 2024, 2.0),
+            ("VAR_FOut", "CHARGER", "BUS_ELC", "SUM-WK-D", 2024, 2.0),
+            ("VAR_FIn", "CHARGER", "OTHER_FUEL", "SUM-WK-D", 2024, 3.0),
+        ],
+        columns=["Attribute", "Process", "Commodity", "TimeSlice", "Period", "PV"],
+    )
+
+    sliced = electricity_demand_by_timeslice(results, tmp_path).set_index("Process")
+    gw_per_pj = 277.777777778 / (0.5 * 24 * 365)
+    assert sliced["Value"].to_dict() == pytest.approx(
+        {"LEGACY_EV": gw_per_pj, "CHARGER": 2 * gw_per_pj}
+    )
+    assert sliced.loc["CHARGER", "EndUse"] == "Bus charging"
+    assert set(sliced["Period"]) == {2024}
+    assert energy_demand(results, tmp_path).set_index("Process").loc[
+        "EV", ["Utilisation", "Value"]
+    ].tolist() == ["High", 2.0]
+
+    if vehicle_slice == "ANNUAL":
+        without_grid_input = results.drop(index=3)
+        with pytest.raises(ValueError, match="must not use the ANNUAL timeslice"):
+            electricity_demand_by_timeslice(without_grid_input, tmp_path)
 
 
 def test_generation_by_timeslice_uses_prep_year_fractions(tmp_path):
@@ -507,6 +561,9 @@ def test_timeslice_outputs_validate_periods_before_removing_base_year(
     frame = pd.DataFrame(
         {
             "Period": ["2023.5"],
+            "Attribute": ["VAR_FIn"],
+            "Process": ["DMD"],
+            "Commodity": ["ELC"],
             "Variable": ["Electricity generation"],
             "Fuel": ["Electricity"],
             "TimeSlice": ["SUM-WK-D"],
