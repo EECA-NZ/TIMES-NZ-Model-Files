@@ -2906,7 +2906,7 @@ wheels = [
 
 [[package]]
 name = "shiny"
-version = "1.8.0"
+version = "1.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asgiref" },
@@ -2931,9 +2931,9 @@ dependencies = [
     { name = "watchfiles", marker = "sys_platform != 'emscripten'" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/42/fe/910a50b6b4f14cd6b5d76be9ae2146d54597eb72e78ecedc42b60aa3b56d/shiny-1.8.0.tar.gz", hash = "sha256:7377b93455a3c38e7b2fba49efde59fc9998db671dffce502a170ecc15d9be74", size = 5386927, upload-time = "2026-09-13T00:53:15.611Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/9e/fca08d832fb980be27a9d504b61afefe3ed3499e191cc10bbf06d7454a91/shiny-1.10.1.tar.gz", hash = "sha256:484bea960e45f3f152fad1470aac9cc3e3a3da054774c11551672d7506dd64fa", size = 4845902, upload-time = "2026-12-11T19:23:49.661Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1f/b1/f6780c4c3655cb93bc6cf6af6caf8e25fbf01c85f002195da9e39be69d17/shiny-1.8.0-py3-none-any.whl", hash = "sha256:19bc45d80d45242752b78d92abab45f4e72b9ab86b0de436bd8d8795af1aa71d", size = 4071407, upload-time = "2026-09-13T00:53:14.01Z" },
+    { url = "https://files.pythonhosted.org/packages/48/85/f049cc11ead06212745c49b89ca20451b071ec6ffc637a8f0c216c825a97/shiny-1.10.1-py3-none-any.whl", hash = "sha256:ddc3970940bdf43a9263176361eb49d309d64344a8aa4fcb7e612e6874d8b012", size = 3323594, upload-time = "2026-12-11T19:23:47.898Z" },
 ]
 
 [[package]]
