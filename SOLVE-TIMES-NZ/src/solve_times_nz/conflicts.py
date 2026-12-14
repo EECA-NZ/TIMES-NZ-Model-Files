@@ -146,16 +146,20 @@ def find_case_conflicts(case: ResolvedCase) -> list[Conflict]:
     """Load a case through xl2times and identify precedence-sensitive values."""
     # xl2times emits its full internal table dump at this workspace's debug log
     # level. This command is intended to print only the concise conflict report.
-    logger.remove()
-    configure_hooks()
-    with redirect_stderr(StringIO()):
-        model, config = xl2times_main.read_xl(
-            [str(path) for path in case.files],
-            regions="NI,SI",
-            include_dummy_imports=False,
-            no_cache=True,
-        )
-    tables = transforms.convert_to_string(transforms.complete_dictionary(model))
+    logger.disable("xl2times")
+    try:
+        # shortcut: hooks patch xl2times for the whole process, fine for the CLI
+        configure_hooks()
+        with redirect_stderr(StringIO()):
+            model, config = xl2times_main.read_xl(
+                [str(path) for path in case.files],
+                regions="NI,SI",
+                include_dummy_imports=False,
+                no_cache=True,
+            )
+        tables = transforms.convert_to_string(transforms.complete_dictionary(model))
+    finally:
+        logger.enable("xl2times")
     stems = [path.stem for path in case.files]
     duplicates = sorted({stem for stem in stems if stems.count(stem) > 1})
     if duplicates:
