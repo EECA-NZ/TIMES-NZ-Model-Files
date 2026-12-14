@@ -303,11 +303,12 @@ def _render_run_file(
 
 def xl2times_options(case: ResolvedCase) -> tuple[str, bool]:
     """Return the case's xl2times ``regions`` string and dummy-import flag."""
-settings = case.manifest.get("xl2times", {})
+    settings = case.manifest.get("xl2times", {})
     if not isinstance(settings, dict):
         raise CaseConfigurationError(
             f"{case.manifest_path}: [xl2times] must be a TOML table"
         )
+    regions = settings.get("regions", [])
     if not isinstance(regions, list) or not all(isinstance(r, str) for r in regions):
         raise CaseConfigurationError(f"{case.manifest_path}: regions must be a list")
     dummy = settings.get("include_dummy_imports", False)
