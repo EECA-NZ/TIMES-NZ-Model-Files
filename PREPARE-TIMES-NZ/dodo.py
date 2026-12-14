@@ -49,6 +49,7 @@ from prepare_times_nz.utilities.filepaths import (
     CONCORDANCES,
     DATA_INTERMEDIATE,
     DATA_RAW,
+    EXTERNAL_DATA,
     OUTPUT_LOCATION,
     PREP_LOCATION,
     STAGE_0_SCRIPTS,
@@ -318,7 +319,10 @@ STAGE_4: dict[str, list[str]] = {
         "base_year_elc/statistical_difference_parameters.csv",
     ],
     "create_baseyear_demand_files": ["base_year_ind/industry_baseyear_details.csv"],
-    "create_baseyear_pri_files": ["base_year_pri/deliverability_forecasts_2p.csv"],
+    "create_baseyear_pri_files": [
+        "base_year_pri/deliverability_forecasts_2p.csv",
+        "base_year_pri/imported_fuel_costs.csv",
+    ],
     # new techs (subres files)
     "create_newtechs_tra_files": ["subres_tra/future_transport_processes.csv"],
     "create_newtechs_elc_files": ["subres_elc/genstack/Steady_process.csv"],
@@ -493,7 +497,7 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
     """Stage-4: assemble VEDA-ready CSV bundles."""
     for stem, rel_outs in STAGE_4.items():
         script = STAGE_4_SCRIPTS / f"{stem}.py"
-        charging_inputs = (
+        source_inputs = (
             [PREP_LOCATION / "src/prepare_times_nz/stage_4/transport_charging.py"]
             if stem
             in {
@@ -504,8 +508,16 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
             else []
         )
         if stem == "create_baseyear_demand_files":
-            charging_inputs.append(
+            source_inputs.append(
                 PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/transport.py"
+            )
+        if stem == "create_baseyear_pri_files":
+            source_inputs.extend(
+                [
+                    PREP_LOCATION
+                    / "src/prepare_times_nz/stage_4/baseyear/oil_and_gas.py",
+                    EXTERNAL_DATA / "iea/weo_2024_crude.csv",
+                ]
             )
         stage_1_deps = [
             _intermediate_out(p, S1_DIR) for p in STAGE_4_DEPS.get(stem, [])
@@ -514,7 +526,7 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
             "name": stem,
             "actions": [_run(str(script))],
             "file_dep": [script]
-            + charging_inputs
+            + source_inputs
             + stage_1_deps
             + _files_in_stage(S3_DIR)
             + _files_in_stage(S2_DIR)

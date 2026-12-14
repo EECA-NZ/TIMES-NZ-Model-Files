@@ -1,0 +1,16 @@
+# Settings for the WEO 2024 baseline crude path. Prices are already in 2023 USD,
+# so the conversion below does not rebase them.
+[conversion]
+usd_to_nzd = 1.68 # NZD per USD, held constant over the projection.
+litres_per_barrel = 158.987 # Physical conversion; energy content varies by fuel.
+
+# Add these to crude in USD/bbl. They represent landed costs above crude
+# (including refining and freight), excluding taxes, carbon and local distribution.
+[landed_margin_usd_per_barrel]
+# Legacy margins inferred from the model's MBIE importer-cost assumptions.
+Petrol = 22.6
+Diesel = 31.6
+# Legacy jet refining margin; see the imported oil products methodology.
+"Aviation Fuel" = 20.0
+# Legacy proxy: fuel oil tracks crude one-for-one.
+"Fuel Oil" = 0.0

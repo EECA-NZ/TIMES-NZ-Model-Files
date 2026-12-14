@@ -1,11 +1,13 @@
 # Imported oil products
 
-We assume that we will continue to be able to import oil products as required. This includes petrol, diesel, aviation fuel, and fuel oil. We assume no limitations on the potential import quantities, and that prices are in line with global oil price outlooks. We assume other price components of oil products, including refining margins and transport costs, remain the same across the projection period. We hold exchange rates constant at 0.60 USD per NZD, as per other modules of TIMES-NZ. 
+We assume that we will continue to be able to import oil products as required. This includes petrol, diesel, aviation fuel, and fuel oil. We assume no limitations on the potential import quantities, and that prices are in line with global oil price outlooks. We assume other price components of oil products, including refining margins and transport costs, remain the same across the projection period. We hold the exchange rate constant at 1.68 NZD per USD.
 
-Oil price projections are from the International Energy Agency’s World Energy Outlook[^weo]. We assume the trajectory follows the Stated Policies Scenario (STEPS), which shows crude oil prices moderately declining from 82 USD/barrel in 2023 to 75 USD/ barrel by 2050, and refined fuels following the same trend. Other IEA scenarios, including the Announced Pledges Scenario and Net Zero Emissions, assume much faster decline in global oil demand and so result in steeper price declines. 
+The baseline reads `data_raw/external_data/iea/weo_2024_crude.csv`, using the 2023 historical price and the 2030 and 2050 Stated Policies Scenario (STEPS) projections from the International Energy Agency’s World Energy Outlook[^weo]. The source is already in 2023 USD, so no currency rebasing is needed. The fixed landed-cost margins and conversion factors are in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml`. The pipeline adds each product margin to crude, then converts to NZD/GJ using the fuel properties. LPG import prices stay independent of crude.
 
-We note that current oil prices and short-term projections are falling below the long-term trends implied by the WEO. We do not currently adjust the model for this, as the long-term oil prices are more important for TIMES-NZ. 
 
+
+
+The resulting product prices are:
 
 ```{csv-table}
 :name: tab_imported_fuel_assumptions

@@ -1,5 +1,5 @@
 """
-This module loads our processed oil and gas data and creates three outputs:
+This module transforms our processed oil and gas data into three outputs:
 
 1) deliverability forecasts (multiple versions)
 2) natural gas fugitive emissions and costs (these are applied to the field processes)
@@ -10,42 +10,8 @@ This module loads our processed oil and gas data and creates three outputs:
 import numpy as np
 import pandas as pd
 
-from prepare_times_nz.utilities.data_in_out import _save_data
-from prepare_times_nz.utilities.filepaths import (
-    ASSUMPTIONS,
-    CONCORDANCES,
-    STAGE_3_DATA,
-    STAGE_4_DATA,
-)
-
-# CONSTANTS
-
-USD_TO_NZD = 1.68
-LITRES_PER_BARREL = 158.987
-
-OG_ASSUMPTIONS = ASSUMPTIONS / "oil_and_gas/"
-# identify required input files
-
-price_assumptions = OG_ASSUMPTIONS / "commodity_prices.csv"
-fuel_properties = OG_ASSUMPTIONS / "fuel_properties.csv"
-fug_emissions = OG_ASSUMPTIONS / "fugitive_emission_factors.csv"
-gas_file = STAGE_3_DATA / "oil_and_gas/oil_and_gas_projections.csv"
-fuel_codes = CONCORDANCES / "oil_and_gas/fuel_codes.csv"
-
-
-OUTPUT_LOCATION = STAGE_4_DATA / "base_year_pri"
-
-
 # identify field name mapped to TIMES
 FIELD_MAPPING = {"Kapuni": "MINNGA-KAP"}
-
-# Helpers ----------------------------------------------------------------------
-
-
-def save_og_data(df, name):
-    """Wrapper for save function"""
-    _save_data(df, name, label="Oil & Gas for Veda", filepath=OUTPUT_LOCATION)
-
 
 # Functions ----------------------------------------------------------------------
 
@@ -81,15 +47,12 @@ def get_veda_deliverability(df, resource_types):
     return df
 
 
-def get_natural_gas_price_forecasts():
-    """Read the commodity price assumptions
-    Filter for NGA
+def get_natural_gas_price_forecasts(prices, fuel_codes):
+    """Filter the commodity price assumptions for NGA.
     Reshape for Veda
     NOTE: doesn't distinguish by field - we cross join these to all our fields
     """
-    df = pd.read_csv(price_assumptions)
-    conc = pd.read_csv(fuel_codes)
-    df = df.merge(conc, on="Fuel", how="left")
+    df = prices.merge(fuel_codes, on="Fuel", how="left")
     df = df[df["Fuel_TIMES"] == "NGA"]
     # ALERT: INPUTS ARE NZD/GJ ALREADY
 
@@ -102,25 +65,22 @@ def get_natural_gas_price_forecasts():
     return df
 
 
-def get_natural_gas_fugitive_emissions():
-    """Read the emissions factors assumptions
-    Aggregate by TIMES field
-    Reshape for Veda"""
-    df = pd.read_csv(fug_emissions)
-    df = df.groupby(["TIMES_Field"])["Emissions_Factor"].sum().reset_index()
+def get_natural_gas_fugitive_emissions(emissions):
+    """Aggregate emissions factors by TIMES field and reshape for Veda."""
+    df = emissions.groupby(["TIMES_Field"])["Emissions_Factor"].sum().reset_index()
     df = df.rename(
         columns={"TIMES_Field": "TechName", "Emissions_Factor": "ENV_ACT~GASCO2~NI"}
     )
     return df
 
 
-def get_nga_paramaters():
+def get_nga_paramaters(prices, fuel_codes, emissions):
     """Combines the costs and emissions data for a single table
     Uses the field codes listed in the emissions file
     and attaches costs to all of these
     Ensures output commodity is declared"""
-    costs = get_natural_gas_price_forecasts()
-    efs = get_natural_gas_fugitive_emissions()
+    costs = get_natural_gas_price_forecasts(prices, fuel_codes)
+    efs = get_natural_gas_fugitive_emissions(emissions)
 
     df = efs.merge(costs, how="cross")
     df["Comm-OUT"] = "NGA"
@@ -129,89 +89,79 @@ def get_nga_paramaters():
     return df
 
 
-def get_fuel_gj_per_barrel():
-    """Reads fuel properties assumptions and calcs gj per barrel
-    Requires LITRES_PER_BARREL constant
-
-    """
-
-    properties = pd.read_csv(fuel_properties)
-    properties["mjpl"] = properties["density_kgpl"] * properties["ncv_mjpkg"]
-    properties["mj_per_bbl"] = properties["mjpl"] * LITRES_PER_BARREL
-    properties["gj_per_bbl"] = properties["mj_per_bbl"] / 1e3
-    properties = properties[["Fuel_TIMES", "gj_per_bbl"]]
-    return properties
-
-    # need to convert to NZD/GJ
+def select_baseline_crude_prices(weo):
+    """Select the original TIMES-NZ price years from WEO 2024."""
+    historical = weo["Scenario"].eq("Historical") & weo["Year"].eq(2023)
+    forecast = weo["Scenario"].eq("STEPS") & weo["Year"].isin([2030, 2050])
+    crude = weo.loc[historical | forecast]
+    if set(crude["Year"]) != {2023, 2030, 2050} or not (
+        crude["PriceBaseYear"].eq(2023).all()
+    ):
+        raise ValueError(
+            "Expected 2023 historical and 2030/2050 STEPS prices in 2023 USD"
+        )
+    return crude
 
 
-def get_imported_fuel_costs(imported_fuels):
-    """
-    Reads fuel cost assumptions assuming in USD/bbl
-    Converts to NZD/GJ
-    Uses an input list of imported fuels - only calculates for these s
-    """
+def get_imported_fuel_costs(crude, prices, fuel_codes, properties, assumptions):
+    """Apply landed margins to one crude path and return import costs in NZD/GJ."""
+    crude = crude[["Year", "Price", "Unit"]].copy()
+    crude["Year"] = pd.to_numeric(crude["Year"])
+    crude["Price"] = pd.to_numeric(crude["Price"])
+    if (
+        crude.empty
+        or not crude["Unit"].eq("USD/bbl").all()
+        or not crude["Year"].mod(1).eq(0).all()
+        or crude["Year"].duplicated().any()
+        or not np.isfinite(crude["Price"]).all()
+    ):
+        raise ValueError("Expected one finite crude price in USD/bbl per year")
 
-    df = pd.read_csv(price_assumptions)
+    margins = pd.Series(assumptions["landed_margin_usd_per_barrel"], dtype=float)
+    products = margins.rename_axis("Fuel").reset_index(name="Margin")
+    products = products.merge(fuel_codes, on="Fuel", how="left", validate="1:1")
+    if set(products["Fuel_TIMES"]) != {"PET", "DSL", "FOL", "JET"} or not (
+        np.isfinite(products["Margin"]).all()
+    ):
+        raise ValueError("Expected landed margins for petrol, diesel, jet and fuel oil")
 
-    # join codes
-    conc = pd.read_csv(fuel_codes)
-    df = df.merge(conc, on="Fuel", how="left")
-
-    # join properties
-    df = df.merge(get_fuel_gj_per_barrel(), on="Fuel_TIMES", how="left")
-
-    df["usdbbl_to_nzd_gj"] = USD_TO_NZD / df["gj_per_bbl"]
-
-    # convert and relabel USD/BBL
-    df["Value"] = np.where(
-        df["Unit"] == "USD/bbl", df["Value"] * df["usdbbl_to_nzd_gj"], df["Value"]
+    conversion = assumptions["conversion"]
+    products = products.merge(
+        properties[["Fuel_TIMES", "density_kgpl", "ncv_mjpkg"]],
+        on="Fuel_TIMES",
+        how="left",
+        validate="1:1",
     )
-    df["Unit"] = np.where(df["Unit"] == "USD/bbl", "NZD/GJ", df["Unit"])
+    gj_per_barrel = (
+        products["density_kgpl"]
+        * products["ncv_mjpkg"]
+        * conversion["litres_per_barrel"]
+        / 1e3
+    )
+    exchange_rate = conversion["usd_to_nzd"]
+    if not (
+        np.isfinite(gj_per_barrel).all()
+        and gj_per_barrel.gt(0).all()
+        and np.isfinite(exchange_rate)
+        and exchange_rate > 0
+    ):
+        raise ValueError("Expected positive fuel energy content and exchange rate")
+    products["ConversionFactor"] = exchange_rate / gj_per_barrel
+    oil = products.merge(crude, how="cross")
+    oil["Cost"] = (oil["Price"] + oil["Margin"]) * oil["ConversionFactor"]
 
-    # filter for only imported items
-    df = df[df["Fuel_TIMES"].isin(imported_fuels)]
-    # strict unit checking
-    df = df[df["Unit"] == "NZD/GJ"]
-
-    # define techname and commodity
+    lpg = prices.loc[prices["Fuel"].eq("LPG"), ["Fuel", "Unit", "Year", "Value"]].copy()
+    lpg["Value"] = pd.to_numeric(lpg["Value"])
+    if (
+        lpg.empty
+        or not lpg["Unit"].eq("NZD/GJ").all()
+        or lpg["Year"].duplicated().any()
+        or not np.isfinite(lpg["Value"]).all()
+    ):
+        raise ValueError("Expected one finite LPG price in NZD/GJ per supplied year")
+    lpg = lpg.rename(columns={"Value": "Cost"}).assign(Fuel_TIMES="LPG")
+    columns = ["Fuel", "Fuel_TIMES", "Year", "Cost"]
+    df = pd.concat([oil[columns], lpg[columns]]).sort_values(["Fuel", "Year"])
     df["TechName"] = "IMP" + df["Fuel_TIMES"]
     df["Comm-Out"] = df["Fuel_TIMES"]
-
-    # this is just cost!
-    df = df.rename(columns={"Value": "Cost"})
-
-    df = df[["TechName", "Comm-Out", "Year", "Cost"]]
-
-    return df
-
-
-def main():
-    """
-    Entry point - coordinates script
-    """
-    OUTPUT_LOCATION.mkdir(parents=True, exist_ok=True)
-
-    # deliverability forecasts
-    df = pd.read_csv(gas_file)
-
-    df = aggregate_fields(df, FIELD_MAPPING)
-
-    df_2p = get_veda_deliverability(df, resource_types=["2P"])
-    save_og_data(df_2p, "deliverability_forecasts_2p.csv")
-
-    df_all = get_veda_deliverability(df, resource_types=["2P", "2C"])
-    save_og_data(df_all, "deliverability_forecasts_2p_and_2c.csv")
-
-    # nga costs and emissions
-    df_nga_parameters = get_nga_paramaters()
-    df_nga_parameters.to_csv(
-        OUTPUT_LOCATION / "natural_gas_production_parameters.csv", index=False
-    )
-
-    import_costs = get_imported_fuel_costs(["PET", "DSL", "FOL", "JET", "LPG"])
-    save_og_data(import_costs, "imported_fuel_costs.csv")
-
-
-if __name__ == "__main__":
-    main()
+    return df[["TechName", "Comm-Out", "Year", "Cost"]].reset_index(drop=True)
