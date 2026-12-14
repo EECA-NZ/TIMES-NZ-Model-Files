@@ -301,6 +301,20 @@ def _render_run_file(
     return run_path
 
 
+def xl2times_options(case: ResolvedCase) -> tuple[str, bool]:
+    """Return the case's xl2times ``regions`` string and dummy-import flag."""
+    settings = case.manifest.get("xl2times", {})
+    regions = settings.get("regions", [])
+    if not isinstance(regions, list) or not all(isinstance(r, str) for r in regions):
+        raise CaseConfigurationError(f"{case.manifest_path}: regions must be a list")
+    dummy = settings.get("include_dummy_imports", False)
+    if not isinstance(dummy, bool):
+        raise CaseConfigurationError(
+            f"{case.manifest_path}: include_dummy_imports must be true or false"
+        )
+    return ",".join(regions), dummy
+
+
 def build_case(
     case: ResolvedCase,
     output_dir: Path,
@@ -316,6 +330,7 @@ def build_case(
             )
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True)
+    regions, include_dummy_imports = xl2times_options(case)
     command = [
         sys.executable,
         "-m",
@@ -325,6 +340,10 @@ def build_case(
         "--output_dir",
         str(output_dir),
     ]
+    if regions:
+        command += ["--regions", regions]
+    if include_dummy_imports:
+        command.append("--include_dummy_imports")
     try:
         runner(command, check=True, text=True, cwd=output_dir)
     except subprocess.CalledProcessError as error:

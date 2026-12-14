@@ -13,7 +13,11 @@ from loguru import logger
 from xl2times import main as xl2times_main
 from xl2times import transforms
 
-from solve_times_nz.case import CaseConfigurationError, ResolvedCase
+from solve_times_nz.case import (
+    CaseConfigurationError,
+    ResolvedCase,
+    xl2times_options,
+)
 from solve_times_nz.xl2times_compat import configure_hooks
 
 
@@ -146,6 +150,7 @@ def find_case_conflicts(case: ResolvedCase) -> list[Conflict]:
     """Load a case through xl2times and identify precedence-sensitive values."""
     # xl2times emits its full internal table dump at this workspace's debug log
     # level. This command is intended to print only the concise conflict report.
+    regions, include_dummy_imports = xl2times_options(case)
     logger.disable("xl2times")
     try:
         # shortcut: hooks patch xl2times for the whole process, fine for the CLI
@@ -153,8 +158,8 @@ def find_case_conflicts(case: ResolvedCase) -> list[Conflict]:
         with redirect_stderr(StringIO()):
             model, config = xl2times_main.read_xl(
                 [str(path) for path in case.files],
-                regions="NI,SI",
-                include_dummy_imports=False,
+                regions=regions,
+                include_dummy_imports=include_dummy_imports,
                 no_cache=True,
             )
         tables = transforms.convert_to_string(transforms.complete_dictionary(model))

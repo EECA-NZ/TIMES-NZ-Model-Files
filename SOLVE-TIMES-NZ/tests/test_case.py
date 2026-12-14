@@ -12,6 +12,7 @@ from solve_times_nz.case import (
     build_case,
     resolve_case,
     versioned_case_name,
+    xl2times_options,
 )
 from solve_times_nz.execution import load_executor, solve_case
 
@@ -136,6 +137,14 @@ def test_build_runs_wrapper_and_writes_manifest(tmp_path: Path) -> None:
         "Names no\n"
         "advind=0\n"
     )
+
+
+def test_xl2times_options_come_from_manifest(tmp_path: Path) -> None:
+    input_root, groups, manifest = _configuration(tmp_path)
+    case = resolve_case(manifest, input_root, groups)
+    assert xl2times_options(case) == ("", False)
+    case.manifest["xl2times"] = {"regions": ["NI", "SI"], "include_dummy_imports": True}
+    assert xl2times_options(case) == ("NI,SI", True)
 
 
 def test_build_replaces_previous_generated_case(tmp_path: Path) -> None:
