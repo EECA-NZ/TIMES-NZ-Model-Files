@@ -46,6 +46,24 @@ The default output is deliberately version stamped. The `solve` command only
 looks in that default location, so a custom output is for inspection or DD
 export work; rebuild normally before solving it.
 
+### Identify precedence-sensitive conflicts
+
+```bash
+uv run solve-times-nz identify-conflicts cases/steady.toml
+```
+
+`identify-conflicts` resolves the case and runs the xl2times transformations
+without writing DD files or solving. It reports when multiple workbooks
+supply different values for the same exported TIMES parameter key, and
+which workbook comes last in the current order. Identical values do not
+count as conflicts.
+
+The command accepts the same `--input-root`, `--groups`, and `--file-order`
+options as `resolve`. Pass `--verbose` for individual keys and values rather
+than a summary by parameter and contributing workbooks. A clean report
+does not prove an order change is safe: transformations that have already
+replaced a value may not leave both sources visible in the final tables.
+
 ### Solve
 
 ```bash

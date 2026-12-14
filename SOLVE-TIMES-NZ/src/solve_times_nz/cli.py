@@ -13,6 +13,7 @@ from solve_times_nz.case import (
     resolve_case,
     versioned_case_name,
 )
+from solve_times_nz.conflicts import find_case_conflicts, format_conflicts
 from solve_times_nz.execution import solve_case
 from solve_times_nz.postprocessing import postprocess_run, snapshot_metadata
 
@@ -31,7 +32,7 @@ DEFAULT_REPORTING_METADATA = (
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="solve-times-nz")
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("resolve", "build"):
+    for command in ("resolve", "build", "identify-conflicts"):
         subparser = commands.add_parser(command)
         subparser.add_argument("case", type=Path, help="Path to the case TOML manifest")
         subparser.add_argument("--input-root", type=Path, default=DEFAULT_INPUT_ROOT)
@@ -41,6 +42,12 @@ def _parser() -> argparse.ArgumentParser:
         subparser.add_argument(
             "--file-order", type=Path, help="Override config/input-order.toml"
         )
+        if command == "identify-conflicts":
+            subparser.add_argument(
+                "--verbose",
+                action="store_true",
+                help="Print every conflicting TIMES parameter key and value",
+            )
         if command == "build":
             subparser.add_argument(
                 "--output",
@@ -107,6 +114,13 @@ def main() -> None:
         if arguments.command == "resolve":
             for path in case.files:
                 print(path.relative_to(case.input_root).as_posix())
+            return
+        if arguments.command == "identify-conflicts":
+            print(
+                "\n".join(
+                    format_conflicts(find_case_conflicts(case), arguments.verbose)
+                )
+            )
             return
         output_dir = arguments.output or DEFAULT_CASE_BUILD_ROOT / versioned_case_name(
             case.name
