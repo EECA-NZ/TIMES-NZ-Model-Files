@@ -18,7 +18,7 @@ SOLVE-TIMES-NZ/
 
 ## Available methods
 
-The current implementation has three Linux-side commands. Run them from
+The current implementation has four Linux-side commands. Run them from
 `SOLVE-TIMES-NZ`.
 
 ### Resolve a case
@@ -33,6 +33,21 @@ uv run solve-times-nz resolve cases/steady.toml
 
 Use `resolve` whenever a group or case changes. Keep its output with review
 notes when a workbook selection is materially changed.
+
+### Identify conflicts
+
+`identify-conflicts` resolves a case and runs the xl2times transformations
+without writing DD files. It reports TIMES parameter keys where more than one
+workbook supplies a different value, so you can see where workbook order
+matters.
+
+```bash
+uv run solve-times-nz identify-conflicts cases/steady.toml
+```
+
+Run it after changing the workbook selection or ordering. See the
+[Command and artefact reference](command-reference.md) for options and
+limitations.
 
 ### Build DD inputs
 
@@ -178,14 +193,20 @@ Workbook order can matter when more than one workbook supplies overlapping
 TIMES records. After resolving the workbook selection, `resolve` orders it
 by workbook type:
 
-1. `SysSettings`
-2. `VT_` base-year workbooks
+1. `VT_*` base-year workbooks
+2. `BY_Trans`, the base-year technology overrides
 3. `SubRES_TMPL/SubRES_*` workbooks
-4. All other workbooks, including scenarios
+4. `SysSettings`
+5. `SuppXLS/Trades/*` trade links and parameters
+6. `SuppXLS/Demands/*` demand scenarios
+7. `SuppXLS/Scen_*` scenario workbooks
+8. Any workbook matching none of the above; it is ordered last and a warning
+   is raised
 
-Each tier is alphabetical by filename, ignoring case, with path as a
-tie-breaker. Changing a case's group order does not change workbook
-precedence. The build manifest records the ordered input list.
+Tiers are listed from earliest to latest. Each tier is alphabetical by
+filename, ignoring case, with path as a tie-breaker. Changing a case's group
+order does not change workbook precedence. The build manifest records the
+ordered input list.
 
 The selection process before the final ordering remains:
 
@@ -198,18 +219,20 @@ The selection process before the final ordering remains:
    filtered out.
 
 The physical order of group tables in `input-groups.toml` has no effect. When
-a change might affect an overlapping record, review the `resolve` output and
-then compare the generated DD records with a known case.
+a change might affect an overlapping record, review the `resolve` output, run
+`identify-conflicts` to list parameter keys where workbooks supply different
+values (see the [Command and artefact reference](command-reference.md)),
+and then compare the generated DD records with a known case.
 
 ## Modeller checklist
 
 Before accepting a new or changed case:
 
 1. Run `PREPARE-TIMES-NZ` so the selected workbooks exist in `output`.
-2. Add or update the smallest appropriate groups in `input-groups.toml`.
-3. Define or update the case manifest; prefer named groups over direct files.
-4. Run `resolve` and review the complete ordered workbook list.
-5. Run `build` into a new, empty directory.
+2. If necessary, add or update relevant groups in `input-groups.toml`. Prefer clear and obvious group names for future modellers to make sense of.
+3. Define or update the case manifest. It's better to call named groups rather than direct files: the exception is usually if a group would only have one file and not be re-used, such as a temporary sensitivity test.
+4. Run `resolve` and review the complete ordered workbook list. Run `identify-conflicts` if the ordering might affect overlapping records.
+5. Run `build` to create .dd files in a new, empty directory.
 6. Inspect the generated DD files and compare relevant records with the
    intended baseline or sensitivity case before solving.
 

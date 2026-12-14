@@ -54,8 +54,9 @@ uv run solve-times-nz identify-conflicts cases/steady.toml
 `identify-conflicts` resolves the case and runs the xl2times transformations
 without writing DD files or solving. It reports when multiple workbooks
 supply different values for the same exported TIMES parameter key, and
-which workbook comes last in the current order. Identical values do not
-count as conflicts.
+which of them is the later file in the current order. Identical values do not
+count as conflicts. The command fails if two selected workbooks share a file
+name stem, because xl2times cannot tell their rows apart.
 
 The command accepts the same `--input-root` and `--groups`
 options as `resolve`. Pass `--verbose` for individual keys and values rather
