@@ -39,9 +39,6 @@ def _parser() -> argparse.ArgumentParser:
         subparser.add_argument(
             "--groups", type=Path, help="Override config/input-groups.toml"
         )
-        subparser.add_argument(
-            "--file-order", type=Path, help="Override config/input-order.toml"
-        )
         if command == "identify-conflicts":
             subparser.add_argument(
                 "--verbose",
@@ -109,7 +106,6 @@ def main() -> None:
             arguments.case,
             arguments.input_root,
             arguments.groups,
-            arguments.file_order,
         )
         if arguments.command == "resolve":
             for path in case.files:

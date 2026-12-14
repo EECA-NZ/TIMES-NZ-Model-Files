@@ -30,10 +30,6 @@ def _configuration(tmp_path: Path) -> tuple[Path, Path, Path]:
         groups,
         """[groups.base]\nfiles = [\"Base.xlsx\"]\n\n[groups.steady]\nincludes = [\"base\"]\nfiles = [\"Steady.xlsx\"]\n\n[groups.shift]\nincludes = [\"base\"]\nfiles = [\"Shift.xlsx\"]\n""",
     )
-    _write(
-        groups.with_name("input-order.toml"),
-        'files = ["Base.xlsx", "Steady.xlsx", "Shift.xlsx"]\n',
-    )
     manifest = tmp_path / "cases" / "steady.toml"
     _write(
         manifest,
@@ -51,24 +47,27 @@ def test_resolve_expands_composite_groups_in_order(tmp_path: Path) -> None:
     assert [path.name for path in case.files] == ["Base.xlsx", "Steady.xlsx"]
 
 
-def test_resolve_uses_file_order_not_group_order(tmp_path: Path) -> None:
+def test_resolve_orders_by_workbook_type_then_filename(tmp_path: Path) -> None:
     input_root, groups, manifest = _configuration(tmp_path)
-    manifest.write_text(
-        'name = "test"\ngroups = ["shift", "base"]\n\n[solve]\nexecutor = "test"\n',
-        encoding="utf-8",
-    )
+    expected_order = [
+        "SysSettings.xlsx",
+        "vt_AGR.xlsx",
+        "VT_PRI.xlsm",
+        "SubRES_TMPL/SubRES_Bio.xlsx",
+        "SubRES_TMPL/SubRES_LNG.xlsx",
+        "SuppXLS/Trades/A_Trade.xlsx",
+        "BY_Trans.xlsx",
+        "SuppXLS/Demands/Dem_Alloc.xlsx",
+        "SuppXLS/Scen_Test.xlsx",
+    ]
+    for path in expected_order:
+        _write(input_root / path, "workbook")
+    _write(groups, f"[groups.steady]\nfiles = {json.dumps(expected_order[::-1])}\n")
 
     case = resolve_case(manifest, input_root, groups)
-
-    assert [path.name for path in case.files] == ["Base.xlsx", "Shift.xlsx"]
-
-
-def test_resolve_rejects_selected_file_without_order_entry(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    _write(groups.with_name("input-order.toml"), 'files = ["Base.xlsx"]\n')
-
-    with pytest.raises(CaseConfigurationError, match="no file-order entry"):
-        resolve_case(manifest, input_root, groups)
+    assert [
+        path.relative_to(input_root).as_posix() for path in case.files
+    ] == expected_order
 
 
 def test_resolve_rejects_empty_pattern(tmp_path: Path) -> None:

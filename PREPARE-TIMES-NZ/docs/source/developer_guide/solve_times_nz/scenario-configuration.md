@@ -12,7 +12,6 @@ configuration is held separately in `SOLVE-TIMES-NZ`:
 ```text
 SOLVE-TIMES-NZ/
   config/input-groups.toml  # reusable workbook selections
-  config/input-order.toml   # project-wide workbook precedence
   cases/                    # case manifests
   build/                    # generated, unversioned DD cases
 ```
@@ -176,22 +175,17 @@ clearly and remains correct if that component gains another workbook.
 ## Ordering and reproducibility
 
 Workbook order can matter when more than one workbook supplies overlapping
-TIMES records. `config/input-order.toml` owns that order independently of case
-composition. It is a single explicit list of workbook paths relative to
-`PREPARE-TIMES-NZ/output`; its current sequence follows the VEDA Steady v309
-DD include order as closely as the workbook-level inputs allow.
+TIMES records. After resolving the workbook selection, `resolve` orders it
+by workbook type:
 
-After resolving groups, patterns, additions, removals, and duplicates,
-`resolve` sorts every selected workbook according to that list. Consequently,
-changing a case's group order does not change workbook precedence. This makes
-an experiment that selects the same files use the same input order as its
-baseline.
+1. `SysSettings`
+2. `VT_` base-year workbooks
+3. `SubRES_TMPL/SubRES_*` workbooks
+4. All other workbooks, including scenarios
 
-Every selected workbook must have exactly one entry in `input-order.toml`.
-Resolution fails for an unlisted selected workbook or a duplicate order entry;
-add a new prepared workbook to its intended precedence position before adding
-it to a group or case. This is deliberate: appending unknown files would be
-deterministic but could silently change the meaning of overlapping records.
+Each tier is alphabetical by filename, ignoring case, with path as a
+tie-breaker. Changing a case's group order does not change workbook
+precedence. The build manifest records the ordered input list.
 
 The selection process before the final ordering remains:
 
@@ -214,9 +208,7 @@ Before accepting a new or changed case:
 1. Run `PREPARE-TIMES-NZ` so the selected workbooks exist in `output`.
 2. Add or update the smallest appropriate groups in `input-groups.toml`.
 3. Define or update the case manifest; prefer named groups over direct files.
-4. Add every newly selected workbook to `input-order.toml` at its intended
-   precedence position, then run `resolve` and review the complete ordered
-   workbook list.
+4. Run `resolve` and review the complete ordered workbook list.
 5. Run `build` into a new, empty directory.
 6. Inspect the generated DD files and compare relevant records with the
    intended baseline or sensitivity case before solving.
