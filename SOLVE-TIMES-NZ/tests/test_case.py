@@ -50,15 +50,16 @@ def test_resolve_expands_composite_groups_in_order(tmp_path: Path) -> None:
 def test_resolve_orders_by_workbook_type_then_filename(tmp_path: Path) -> None:
     input_root, groups, manifest = _configuration(tmp_path)
     expected_order = [
-        "SysSettings.xlsx",
         "vt_AGR.xlsx",
         "VT_PRI.xlsm",
+        "BY_Trans.xlsx",
         "SubRES_TMPL/SubRES_Bio.xlsx",
         "SubRES_TMPL/SubRES_LNG.xlsx",
+        "SysSettings.xlsx",
         "SuppXLS/Trades/A_Trade.xlsx",
-        "BY_Trans.xlsx",
         "SuppXLS/Demands/Dem_Alloc.xlsx",
         "SuppXLS/Scen_Test.xlsx",
+        "Unrecognised.xlsx",
     ]
     for path in expected_order:
         _write(input_root / path, "workbook")

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import warnings
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -142,14 +143,35 @@ def _expand_patterns(input_root: Path, patterns: list[str]) -> list[Path]:
 def _workbook_sort_key(path: Path) -> tuple[int, str, str]:
     """Order workbook types first, then filenames regardless of case."""
     name = path.name.casefold()
-    if path.stem.casefold() == "syssettings":
+
+    # references below are in the cases we expect from the main files
+    # however note that the sorting method is case insensitive
+
+    # base year files
+    if path.match("VT_*.*", case_sensitive=False):
         rank = 0
-    elif name.startswith("vt_"):
+    # The base year transformation file
+    elif path.match("BY_Trans.*", case_sensitive=False):
         rank = 1
+    # subres files
     elif path.match("SubRES_TMPL/SubRES_*.*", case_sensitive=False):
         rank = 2
-    else:
+    # SysSettings
+    elif path.match("SysSettings.*", case_sensitive=False):
         rank = 3
+    # Trade links and params
+    elif path.match("SuppXLS/Trades/*.*", case_sensitive=False):
+        rank = 4
+    # Demand scenarios
+    elif path.match("SuppXLS/Demands/*.*", case_sensitive=False):
+        rank = 5
+    # All other scenario files
+    elif path.match("SuppXLS/Scen_*.*", case_sensitive=False):
+        rank = 6
+    else:
+        # if a file does not meet the pattern, we should put it last but add a warning
+        warnings.warn(f"{path} does not match a known workbook pattern; ordered last")
+        rank = 7
     return rank, name, path.as_posix()
 
 
