@@ -37,7 +37,7 @@ def test_reports_different_values_for_one_parameter_key() -> None:
     assert len(conflicts) == 1
     assert conflicts[0].table == "PRC_ACTC"
     assert conflicts[0].values == (("Base.xlsx", ("1",)), ("Scen_Test.xlsx", ("2",)))
-    assert conflicts[0].current_winner == "Scen_Test.xlsx"
+    assert conflicts[0].later_file == "Scen_Test.xlsx"
 
 
 def test_ignores_identical_values_and_one_source_duplicates() -> None:
@@ -76,6 +76,6 @@ def test_compact_report_groups_conflicts_by_parameter_and_sources() -> None:
 
     assert format_conflicts(conflicts) == [
         "Found 2 precedence-sensitive parameter conflict(s):",
-        "PRC_ACTC: 2 key(s); sources: base, scenario; current-order winner: scenario",
+        "PRC_ACTC: 2 key(s); sources: base, scenario; later file: scenario",
         "Use --verbose to print every key and value.",
     ]

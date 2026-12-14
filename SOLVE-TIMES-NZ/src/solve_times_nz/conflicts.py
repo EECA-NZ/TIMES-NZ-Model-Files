@@ -13,7 +13,7 @@ from loguru import logger
 from xl2times import main as xl2times_main
 from xl2times import transforms
 
-from solve_times_nz.case import ResolvedCase
+from solve_times_nz.case import CaseConfigurationError, ResolvedCase
 from solve_times_nz.xl2times_compat import configure_hooks
 
 
@@ -24,7 +24,7 @@ class Conflict:
     table: str
     key: tuple[tuple[str, str], ...]
     values: tuple[tuple[str, tuple[str, ...]], ...]
-    current_winner: str
+    later_file: str
 
 
 @dataclass(frozen=True)
@@ -156,6 +156,13 @@ def find_case_conflicts(case: ResolvedCase) -> list[Conflict]:
             no_cache=True,
         )
     tables = transforms.convert_to_string(transforms.complete_dictionary(model))
+    stems = [path.stem for path in case.files]
+    duplicates = sorted({stem for stem in stems if stems.count(stem) > 1})
+    if duplicates:
+        # xl2times labels rows by file stem, so same-stem files cannot be told apart
+        raise CaseConfigurationError(
+            f"Workbooks share a file name stem: {', '.join(duplicates)}"
+        )
     source_paths = {
         path.stem: path.relative_to(case.input_root).as_posix() for path in case.files
     }
@@ -181,13 +188,13 @@ def format_conflicts(conflicts: Iterable[Conflict], verbose: bool = False) -> li
                 (
                     conflict.table,
                     tuple(source for source, _ in conflict.values),
-                    conflict.current_winner,
+                    conflict.later_file,
                 )
             ] += 1
         for (table, sources, winner), count in sorted(summaries.items()):
             lines.append(
                 f"{table}: {count} key(s); "
-                f"sources: {', '.join(sources)}; current-order winner: {winner}"
+                f"sources: {', '.join(sources)}; later file: {winner}"
             )
         lines.append("Use --verbose to print every key and value.")
         return lines
@@ -197,5 +204,5 @@ def format_conflicts(conflicts: Iterable[Conflict], verbose: bool = False) -> li
         lines.extend(
             f"  {source}: {', '.join(values)}" for source, values in conflict.values
         )
-        lines.append(f"  current-order winner: {conflict.current_winner}")
+        lines.append(f"  later file: {conflict.later_file}")
     return lines
