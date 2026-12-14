@@ -13,18 +13,17 @@ uv run solve-times-nz resolve cases/steady.toml
 
 `resolve` reads a case manifest and prints the final, precedence-ordered list
 of selected workbooks. It does not create files. Use it after any change to a
-case, workbook group, or file-order configuration.
+case or workbook group.
 
 | Argument or option | Meaning |
 | --- | --- |
 | `case` | Required path to the TOML case manifest. |
 | `--input-root PATH` | Prepared-workbook root. Defaults to `PREPARE-TIMES-NZ/output` in the repository. |
 | `--groups PATH` | Alternative `input-groups.toml`; useful for a controlled experiment. |
-| `--file-order PATH` | Alternative `input-order.toml`; use only when its ordering has been reviewed with the corresponding groups file. |
 
 Resolution fails when the input root does not exist, a group is unknown or
 cyclic, a file pattern matches nothing, a selected file is not an Excel
-workbook, or a selected workbook has no entry in the file-order list.
+workbook.
 
 ### Build
 
@@ -39,12 +38,31 @@ output directory; do not point `--output` at hand-maintained files.
 | Argument or option | Meaning |
 | --- | --- |
 | `case` | Required path to the TOML case manifest. |
-| `--input-root`, `--groups`, `--file-order` | Same meaning as for `resolve`. |
+| `--input-root`, `--groups` | Same meaning as for `resolve`. |
 | `--output PATH` | Override the generated case directory. The default is `build/cases/<case>-v<workspace-version>`. |
 
 The default output is deliberately version stamped. The `solve` command only
 looks in that default location, so a custom output is for inspection or DD
 export work; rebuild normally before solving it.
+
+### Identify precedence-sensitive conflicts
+
+```bash
+uv run solve-times-nz identify-conflicts cases/steady.toml
+```
+
+`identify-conflicts` resolves the case and runs the xl2times transformations
+without writing DD files or solving. It reports when multiple workbooks
+supply different values for the same exported TIMES parameter key, and
+which of them is the later file in the current order. Identical values do not
+count as conflicts. The command fails if two selected workbooks share a file
+name stem, because xl2times cannot tell their rows apart.
+
+The command accepts the same `--input-root` and `--groups`
+options as `resolve`. Pass `--verbose` for individual keys and values rather
+than a summary by parameter and contributing workbooks. A clean report
+does not prove an order change is safe: transformations that have already
+replaced a value may not leave both sources visible in the final tables.
 
 ### Solve
 
@@ -135,7 +153,6 @@ failure and leaves the staged directory in place.
 | Symptom | First checks |
 | --- | --- |
 | `Input root does not exist` | Run `PREPARE-TIMES-NZ` first, or pass the intended `--input-root`. |
-| A workbook has no file-order entry | Add its repository-relative path once to `config/input-order.toml`, at the required precedence position, then rerun `resolve`. |
 | `solve` cannot find a generated case | Rebuild without `--output`; `solve` only uses the default version-stamped directory. |
 | Local configuration or executor is missing | Copy `config/solve.local.example.toml`, set all three paths, and ensure the manifest's executor name matches an `[executors.<name>]` section. |
 | GAMS or GDX2VEDA cannot be found | Check `gams.exe` and `gdx2veda.exe` below `gams_system_dir`, plus `_times.g00` and `times2veda.vdd` below `times_source_dir`. |

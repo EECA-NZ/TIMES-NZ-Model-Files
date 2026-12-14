@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import warnings
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -32,7 +33,6 @@ class ResolvedCase:
     manifest_path: Path
     name: str
     input_root: Path
-    file_order_path: Path
     groups: tuple[str, ...]
     files: tuple[Path, ...]
     manifest: dict[str, Any]
@@ -140,35 +140,45 @@ def _expand_patterns(input_root: Path, patterns: list[str]) -> list[Path]:
     return files
 
 
-def _apply_file_order(
-    files: tuple[Path, ...], input_root: Path, order_path: Path
-) -> tuple[Path, ...]:
-    """Order selected workbooks according to the project-wide file-order list."""
-    configured_order = _string_list(
-        read_toml(order_path).get("files"), "files", order_path
-    )
-    if len(set(configured_order)) != len(configured_order):
-        raise CaseConfigurationError(f"{order_path}: files contains duplicate paths")
-    ranks = {path: rank for rank, path in enumerate(configured_order)}
-    relative_paths = {path: path.relative_to(input_root).as_posix() for path in files}
-    unlisted = [
-        relative_path
-        for relative_path in relative_paths.values()
-        if relative_path not in ranks
-    ]
-    if unlisted:
-        raise CaseConfigurationError(
-            f"{order_path}: selected workbook(s) have no file-order entry: "
-            + ", ".join(unlisted)
-        )
-    return tuple(sorted(files, key=lambda path: ranks[relative_paths[path]]))
+def _workbook_sort_key(path: Path) -> tuple[int, str, str]:
+    """Order workbook types first, then filenames regardless of case."""
+    name = path.name.casefold()
+
+    # references below are in the cases we expect from the main files
+    # however note that the sorting method is case insensitive
+
+    # base year files
+    if path.match("VT_*.*", case_sensitive=False):
+        rank = 0
+    # The base year transformation file
+    elif path.match("BY_Trans.*", case_sensitive=False):
+        rank = 1
+    # subres files
+    elif path.match("SubRES_TMPL/SubRES_*.*", case_sensitive=False):
+        rank = 2
+    # SysSettings
+    elif path.match("SysSettings.*", case_sensitive=False):
+        rank = 3
+    # Trade links and params
+    elif path.match("SuppXLS/Trades/*.*", case_sensitive=False):
+        rank = 4
+    # Demand scenarios
+    elif path.match("SuppXLS/Demands/*.*", case_sensitive=False):
+        rank = 5
+    # All other scenario files
+    elif path.match("SuppXLS/Scen_*.*", case_sensitive=False):
+        rank = 6
+    else:
+        # if a file does not meet the pattern, we should put it last but add a warning
+        warnings.warn(f"{path} does not match a known workbook pattern; ordered last")
+        rank = 7
+    return rank, name, path.as_posix()
 
 
 def resolve_case(
     manifest_path: Path,
     input_root: Path = DEFAULT_INPUT_ROOT,
     groups_path: Path | None = None,
-    file_order_path: Path | None = None,
 ) -> ResolvedCase:
     """Resolve a case manifest to a de-duplicated, globally ordered workbook list."""
     manifest_path = manifest_path.resolve()
@@ -192,7 +202,6 @@ def resolve_case(
     groups_path = (
         groups_path or manifest_path.parents[1] / "config" / "input-groups.toml"
     )
-    file_order_path = file_order_path or groups_path.with_name("input-order.toml")
     group_data = read_toml(groups_path).get("groups")
     if not isinstance(group_data, dict):
         raise CaseConfigurationError(f"{groups_path}: expected a [groups] table")
@@ -225,12 +234,11 @@ def resolve_case(
         raise CaseConfigurationError(
             f"Unsupported workbook type(s): {', '.join(map(str, unsupported))}"
         )
-    ordered_files = _apply_file_order(unique_files, input_root, file_order_path)
+    ordered_files = tuple(sorted(unique_files, key=_workbook_sort_key))
     return ResolvedCase(
         manifest_path,
         name,
         input_root,
-        file_order_path,
         tuple(selected_groups),
         ordered_files,
         manifest,
@@ -293,6 +301,24 @@ def _render_run_file(
     return run_path
 
 
+def xl2times_options(case: ResolvedCase) -> tuple[str, bool]:
+    """Return the case's xl2times ``regions`` string and dummy-import flag."""
+    settings = case.manifest.get("xl2times", {})
+    if not isinstance(settings, dict):
+        raise CaseConfigurationError(
+            f"{case.manifest_path}: [xl2times] must be a TOML table"
+        )
+    regions = settings.get("regions", [])
+    if not isinstance(regions, list) or not all(isinstance(r, str) for r in regions):
+        raise CaseConfigurationError(f"{case.manifest_path}: regions must be a list")
+    dummy = settings.get("include_dummy_imports", False)
+    if not isinstance(dummy, bool):
+        raise CaseConfigurationError(
+            f"{case.manifest_path}: include_dummy_imports must be true or false"
+        )
+    return ",".join(regions), dummy
+
+
 def build_case(
     case: ResolvedCase,
     output_dir: Path,
@@ -308,6 +334,7 @@ def build_case(
             )
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True)
+    regions, include_dummy_imports = xl2times_options(case)
     command = [
         sys.executable,
         "-m",
@@ -317,6 +344,10 @@ def build_case(
         "--output_dir",
         str(output_dir),
     ]
+    if regions:
+        command += ["--regions", regions]
+    if include_dummy_imports:
+        command.append("--include_dummy_imports")
     try:
         runner(command, check=True, text=True, cwd=output_dir)
     except subprocess.CalledProcessError as error:
@@ -343,7 +374,6 @@ def build_case(
         "built_at": datetime.now(UTC).isoformat(),
         "input_root": str(case.input_root),
         "case_manifest": str(case.manifest_path),
-        "file_order_config": str(case.file_order_path),
         "groups": list(case.groups),
         "inputs": [
             {

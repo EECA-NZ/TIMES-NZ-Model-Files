@@ -12,6 +12,7 @@ from solve_times_nz.case import (
     build_case,
     resolve_case,
     versioned_case_name,
+    xl2times_options,
 )
 from solve_times_nz.execution import load_executor, solve_case
 
@@ -23,16 +24,12 @@ def _write(path: Path, text: str) -> None:
 
 def _configuration(tmp_path: Path) -> tuple[Path, Path, Path]:
     input_root = tmp_path / "inputs"
-    for name in ("Base.xlsx", "Steady.xlsx", "Shift.xlsx"):
+    for name in ("VT_Base.xlsx", "SuppXLS/Scen_Steady.xlsx", "SuppXLS/Scen_Shift.xlsx"):
         _write(input_root / name, "workbook")
     groups = tmp_path / "config" / "input-groups.toml"
     _write(
         groups,
-        """[groups.base]\nfiles = [\"Base.xlsx\"]\n\n[groups.steady]\nincludes = [\"base\"]\nfiles = [\"Steady.xlsx\"]\n\n[groups.shift]\nincludes = [\"base\"]\nfiles = [\"Shift.xlsx\"]\n""",
-    )
-    _write(
-        groups.with_name("input-order.toml"),
-        'files = ["Base.xlsx", "Steady.xlsx", "Shift.xlsx"]\n',
+        """[groups.base]\nfiles = [\"VT_Base.xlsx\"]\n\n[groups.steady]\nincludes = [\"base\"]\nfiles = [\"SuppXLS/Scen_Steady.xlsx\"]\n\n[groups.shift]\nincludes = [\"base\"]\nfiles = [\"SuppXLS/Scen_Shift.xlsx\"]\n""",
     )
     manifest = tmp_path / "cases" / "steady.toml"
     _write(
@@ -48,27 +45,35 @@ def test_resolve_expands_composite_groups_in_order(tmp_path: Path) -> None:
     case = resolve_case(manifest, input_root, groups)
 
     assert case.name == "steady"
-    assert [path.name for path in case.files] == ["Base.xlsx", "Steady.xlsx"]
+    assert [path.name for path in case.files] == [
+        "VT_Base.xlsx",
+        "Scen_Steady.xlsx",
+    ]
 
 
-def test_resolve_uses_file_order_not_group_order(tmp_path: Path) -> None:
+def test_resolve_orders_by_workbook_type_then_filename(tmp_path: Path) -> None:
     input_root, groups, manifest = _configuration(tmp_path)
-    manifest.write_text(
-        'name = "test"\ngroups = ["shift", "base"]\n\n[solve]\nexecutor = "test"\n',
-        encoding="utf-8",
-    )
+    expected_order = [
+        "vt_AGR.xlsx",
+        "VT_PRI.xlsm",
+        "BY_Trans.xlsx",
+        "SubRES_TMPL/SubRES_Bio.xlsx",
+        "SubRES_TMPL/SubRES_LNG.xlsx",
+        "SysSettings.xlsx",
+        "SuppXLS/Trades/A_Trade.xlsx",
+        "SuppXLS/Demands/Dem_Alloc.xlsx",
+        "SuppXLS/Scen_Test.xlsx",
+        "Unrecognised.xlsx",
+    ]
+    for path in expected_order:
+        _write(input_root / path, "workbook")
+    _write(groups, f"[groups.steady]\nfiles = {json.dumps(expected_order[::-1])}\n")
 
-    case = resolve_case(manifest, input_root, groups)
-
-    assert [path.name for path in case.files] == ["Base.xlsx", "Shift.xlsx"]
-
-
-def test_resolve_rejects_selected_file_without_order_entry(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    _write(groups.with_name("input-order.toml"), 'files = ["Base.xlsx"]\n')
-
-    with pytest.raises(CaseConfigurationError, match="no file-order entry"):
-        resolve_case(manifest, input_root, groups)
+    with pytest.warns(UserWarning, match="Unrecognised.xlsx"):
+        case = resolve_case(manifest, input_root, groups)
+    assert [
+        path.relative_to(input_root).as_posix() for path in case.files
+    ] == expected_order
 
 
 def test_resolve_rejects_empty_pattern(tmp_path: Path) -> None:
@@ -110,7 +115,10 @@ def test_build_runs_wrapper_and_writes_manifest(tmp_path: Path) -> None:
     assert working_directories == [output.resolve()]
     written = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
     assert written["scenario_name"] == versioned_case_name("steady")
-    assert [item["path"] for item in written["inputs"]] == ["Base.xlsx", "Steady.xlsx"]
+    assert [item["path"] for item in written["inputs"]] == [
+        "VT_Base.xlsx",
+        "SuppXLS/Scen_Steady.xlsx",
+    ]
     assert written["executor"] == "test"
     assert (output / "steady.run").is_file()
     assert "OPTION OPTFILE=1;" not in (output / "steady.run").read_text(
@@ -129,6 +137,14 @@ def test_build_runs_wrapper_and_writes_manifest(tmp_path: Path) -> None:
         "Names no\n"
         "advind=0\n"
     )
+
+
+def test_xl2times_options_come_from_manifest(tmp_path: Path) -> None:
+    input_root, groups, manifest = _configuration(tmp_path)
+    case = resolve_case(manifest, input_root, groups)
+    assert xl2times_options(case) == ("", False)
+    case.manifest["xl2times"] = {"regions": ["NI", "SI"], "include_dummy_imports": True}
+    assert xl2times_options(case) == ("NI,SI", True)
 
 
 def test_build_replaces_previous_generated_case(tmp_path: Path) -> None:

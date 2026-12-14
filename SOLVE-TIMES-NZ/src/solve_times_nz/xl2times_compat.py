@@ -258,8 +258,8 @@ def _drop_generated_residuals_after_legacy_horizon(
     return fixed
 
 
-def main() -> None:
-    """Run xl2times with the TIMES-NZ compatibility hooks applied."""
+def configure_hooks() -> None:
+    """Apply the compatibility hooks used by TIMES-NZ conversions."""
     transforms.generate_topology_dictionary = _with_optional_descriptions
     transforms._project_demands = _project_demands_with_zero_continuation
     transforms.process_user_constraint_tables = _expand_multi_region_user_constraints
@@ -267,6 +267,11 @@ def main() -> None:
     transforms.apply_final_fixup = _drop_generated_residuals_after_legacy_horizon
     transforms.convert_to_string = _convert_to_veda_precision
     utils.setup_logger = _setup_logger_in_output_directory
+
+
+def main() -> None:
+    """Run xl2times with the TIMES-NZ compatibility hooks applied."""
+    configure_hooks()
     xl2times_main()
 
 
