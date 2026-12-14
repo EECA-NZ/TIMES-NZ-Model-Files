@@ -65,7 +65,14 @@ jobs:
           uv run coverage run -m pytest PREPARE-TIMES-NZ/tests SOLVE-TIMES-NZ/tests PUBLISH-TIMES-NZ/tests QA-TIMES-NZ/tests
           uv run coverage html
       - name: Run pip-audit
-        run: uv run pip-audit --skip-editable
+        # orjson (via shiny) has no fixed release; remove ignores once one ships.
+        # orjson vulnerabilities are not triggered by our use of shiny
+        run: >
+          uv run pip-audit --skip-editable
+          --ignore-vuln PYSEC-2026-4403
+          --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405
+          --ignore-vuln PYSEC-2026-4406
       - name: Publish coverage to GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
