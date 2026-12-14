@@ -89,25 +89,21 @@ def get_nga_paramaters(prices, fuel_codes, emissions):
     return df
 
 
-def select_baseline_crude_prices(projections, source, scenario):
-    """Select the 2023 historical point and all published projection years."""
-    path = projections.loc[projections["Source"].eq(source)]
-    historical = path.loc[path["Scenario"].eq("Historical") & path["Year"].eq(2023)]
-    forecast = path.loc[path["Scenario"].eq(scenario) & path["Year"].gt(2023)]
-    crude = pd.concat([historical, forecast])
-    if (
-        len(historical) != 1
-        or forecast.empty
-        or not crude["PriceBaseYear"].eq(2023).all()
-    ):
-        raise ValueError(
-            f"Expected a 2023 historical price and {scenario} projections "
-            f"in 2023 USD from {source}"
-        )
+def select_crude_prices(projections, source, scenario):
+    """Select the shared 2023 historical point or one future-only scenario."""
+    years = projections["Year"]
+    selected_years = years.eq(2023) if scenario == "Historical" else years.gt(2023)
+    crude = projections.loc[
+        projections["Source"].eq(source)
+        & projections["Scenario"].eq(scenario)
+        & selected_years
+    ]
+    if crude.empty or not crude["PriceBaseYear"].eq(2023).all():
+        raise ValueError(f"Expected {scenario} prices in 2023 USD from {source}")
     return crude
 
 
-def get_imported_fuel_costs(crude, prices, fuel_codes, properties, assumptions):
+def get_crude_product_costs(crude, fuel_codes, properties, assumptions):
     """Apply landed margins to one crude path and return import costs in NZD/GJ."""
     crude = crude[["Year", "Price", "Unit"]].copy()
     crude["Year"] = pd.to_numeric(crude["Year"])
@@ -153,19 +149,38 @@ def get_imported_fuel_costs(crude, prices, fuel_codes, properties, assumptions):
     products["ConversionFactor"] = exchange_rate / gj_per_barrel
     oil = products.merge(crude, how="cross")
     oil["Cost"] = (oil["Price"] + oil["Margin"]) * oil["ConversionFactor"]
+    oil["TechName"] = "IMP" + oil["Fuel_TIMES"]
+    oil["Comm-Out"] = oil["Fuel_TIMES"]
+    columns = ["TechName", "Comm-Out", "Year", "Cost"]
+    return oil.sort_values(["Fuel", "Year"])[columns].reset_index(drop=True)
 
-    lpg = prices.loc[prices["Fuel"].eq("LPG"), ["Fuel", "Unit", "Year", "Value"]].copy()
+
+def get_lpg_import_costs(prices):
+    """Read direct LPG import prices, independent of the crude price path."""
+    lpg = prices.loc[prices["Fuel"].eq("LPG"), ["Unit", "Year", "Value"]].copy()
+    lpg["Year"] = pd.to_numeric(lpg["Year"])
     lpg["Value"] = pd.to_numeric(lpg["Value"])
     if (
-        lpg.empty
+        2023 not in set(lpg["Year"])
+        or not lpg["Year"].mod(1).eq(0).all()
         or not lpg["Unit"].eq("NZD/GJ").all()
         or lpg["Year"].duplicated().any()
         or not np.isfinite(lpg["Value"]).all()
     ):
-        raise ValueError("Expected one finite LPG price in NZD/GJ per supplied year")
-    lpg = lpg.rename(columns={"Value": "Cost"}).assign(Fuel_TIMES="LPG")
-    columns = ["Fuel", "Fuel_TIMES", "Year", "Cost"]
-    df = pd.concat([oil[columns], lpg[columns]]).sort_values(["Fuel", "Year"])
-    df["TechName"] = "IMP" + df["Fuel_TIMES"]
-    df["Comm-Out"] = df["Fuel_TIMES"]
-    return df[["TechName", "Comm-Out", "Year", "Cost"]].reset_index(drop=True)
+        raise ValueError("Expected unique LPG prices in NZD/GJ including 2023")
+    lpg = lpg.rename(columns={"Value": "Cost"}).assign(
+        TechName="IMPLPG", **{"Comm-Out": "LPG"}
+    )
+    return lpg[["TechName", "Comm-Out", "Year", "Cost"]].reset_index(drop=True)
+
+
+def format_import_price_scenario(costs):
+    """Format future import COST rows for insertion into the existing processes."""
+    future = costs.loc[costs["Year"].gt(2023), ["TechName", "Year", "Cost"]].rename(
+        columns={"TechName": "Pset_PN", "Cost": "AllRegions"}
+    )
+    if future.empty:
+        raise ValueError("Expected import costs after 2023 for the scenario table")
+    return future.assign(Attribute="COST")[
+        ["Attribute", "Pset_PN", "Year", "AllRegions"]
+    ]

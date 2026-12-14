@@ -1,8 +1,16 @@
-# Baseline path selected from the Stage 3 crude price catalogue. The baseline
-# uses the 2023 historical point and every published projection year in 2023 USD.
-[baseline]
+# Common 2023 historical price for the base-year workbook.
+[historical]
+source = "IEA World Energy Outlook 2024"
+
+# Future paths selected from the Stage 3 catalogue. The table names match
+# the suffixes of the VEDA workbooks declared in user_config/scenarios/OilPrices.toml.
+[scenarios.STEPS]
 source = "IEA World Energy Outlook 2024"
 scenario = "STEPS"
+
+[scenarios.NZE]
+source = "IEA World Energy Outlook 2024"
+scenario = "NZE"
 
 [conversion]
 usd_to_nzd = 1.68 # NZD per USD, held constant over the projection.

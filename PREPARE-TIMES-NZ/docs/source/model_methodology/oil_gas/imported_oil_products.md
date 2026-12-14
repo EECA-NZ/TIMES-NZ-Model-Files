@@ -4,12 +4,11 @@ We assume that we will continue to be able to import oil products as required. T
 
 Stage 3 combines all published World Energy Outlook crude price points into `oil_and_gas/oil_price_projections.csv`, retaining the source, scenario and observation year. It rebases prices to 2023 USD using the annual US GDP implicit price deflator from `data_raw/external_data/fred/usd_deflators.csv`: each price is multiplied by the 2023 index divided by the index for its published `PriceBaseYear`. The original prices and dollar bases remain in the raw extracts.
 
-Stage 4 uses the baseline selection in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml`: the 2023 historical price and every published Stated Policies Scenario (STEPS) projection from WEO 2024[^weo]. Those prices are already in 2023 USD and are unchanged by rebasing. Stage 4 adds the configured landed-cost margins and converts to NZD/GJ using each fuel's properties. LPG import prices stay independent of crude.
+Stage 4 adds the configured landed-cost margins and converts to NZD/GJ using each fuel's properties. The primary supply workbook (`VT_TIMESNZ_PRI.xlsx`) contains only the 2023 import costs for oil products and LPG. Future oil prices are selected in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml` and exported to separate `SuppXLS/Scen_OilPrice_*` workbooks. Currently, STEPS and NZE use WEO 2024[^weo]. Each workbook uses every published projection year for its selected path and excludes the shared historical price. Use one oil price workbook per case.
 
+LPG import prices stay independent of crude. The future LPG cost points are shared across oil price scenarios in `SuppXLS/Scen_Base_Constraints.xlsx`.
 
-
-
-The resulting product prices are:
+The resulting historical and STEPS prices are:
 
 ```{csv-table}
 :name: tab_imported_fuel_assumptions

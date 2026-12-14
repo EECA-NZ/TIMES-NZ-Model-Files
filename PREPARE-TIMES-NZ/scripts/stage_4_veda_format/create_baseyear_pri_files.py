@@ -16,6 +16,7 @@ from prepare_times_nz.utilities.filepaths import (
 )
 
 OUTPUT_LABEL = "Oil & Gas for Veda"
+OIL_SCENARIO_OUTPUT = STAGE_4_DATA / "scen_oil_prices"
 
 
 def gas_veda(inputs, output, prices, fuel_codes):
@@ -32,21 +33,47 @@ def gas_veda(inputs, output, prices, fuel_codes):
     gas_parameters.to_csv(output / "natural_gas_production_parameters.csv", index=False)
 
 
+def write_oil_price_scenarios(projections, fuel_codes, properties, assumptions):
+    """Write one future import-cost table per configured crude path."""
+    for name, path in assumptions["scenarios"].items():
+        crude = oil_and_gas.select_crude_prices(
+            projections, path["source"], path["scenario"]
+        )
+        costs = oil_and_gas.get_crude_product_costs(
+            crude, fuel_codes, properties, assumptions
+        )
+        _save_data(
+            oil_and_gas.format_import_price_scenario(costs),
+            f"oil_price_{name}.csv",
+            OUTPUT_LABEL,
+            OIL_SCENARIO_OUTPUT,
+        )
+
+
 def oil_veda(inputs, output, prices, fuel_codes):
-    """Write VEDA import costs from the crude path and direct LPG prices."""
+    """Write common 2023 import costs and future scenario tables."""
     projections = pd.read_csv(STAGE_3_DATA / "oil_and_gas/oil_price_projections.csv")
     properties = pd.read_csv(inputs / "fuel_properties.csv")
     with (inputs / "oil_price_assumptions.toml").open("rb") as file:
         assumptions = tomllib.load(file)
 
-    baseline = assumptions["baseline"]
-    crude = oil_and_gas.select_baseline_crude_prices(
-        projections, baseline["source"], baseline["scenario"]
+    historical = oil_and_gas.select_crude_prices(
+        projections, assumptions["historical"]["source"], "Historical"
     )
-    import_costs = oil_and_gas.get_imported_fuel_costs(
-        crude, prices, fuel_codes, properties, assumptions
+    lpg = oil_and_gas.get_lpg_import_costs(prices)
+    base_costs = pd.concat(
+        [
+            oil_and_gas.get_crude_product_costs(
+                historical, fuel_codes, properties, assumptions
+            ),
+            lpg.loc[lpg["Year"].eq(2023)],
+        ]
     )
-    _save_data(import_costs, "imported_fuel_costs.csv", OUTPUT_LABEL, output)
+    _save_data(base_costs, "imported_fuel_costs.csv", OUTPUT_LABEL, output)
+
+    future_lpg = oil_and_gas.format_import_price_scenario(lpg)
+    _save_data(future_lpg, "lpg_import_costs.csv", OUTPUT_LABEL, OIL_SCENARIO_OUTPUT)
+    write_oil_price_scenarios(projections, fuel_codes, properties, assumptions)
 
 
 def main():

@@ -329,6 +329,9 @@ STAGE_4: dict[str, list[str]] = {
     "create_baseyear_pri_files": [
         "base_year_pri/deliverability_forecasts_2p.csv",
         "base_year_pri/imported_fuel_costs.csv",
+        "scen_oil_prices/lpg_import_costs.csv",
+        "scen_oil_prices/oil_price_STEPS.csv",
+        "scen_oil_prices/oil_price_NZE.csv",
     ],
     # new techs (subres files)
     "create_newtechs_tra_files": ["subres_tra/future_transport_processes.csv"],
@@ -357,6 +360,8 @@ STAGE_5: dict[str, list[str]] = {
         "SysSettings.xlsx",
         "VT_TIMESNZ_ELC.xlsx",
         "VT_TIMESNZ_TRA.xlsx",
+        "SuppXLS/Scen_OilPrice_STEPS.xlsx",
+        "SuppXLS/Scen_OilPrice_NZE.xlsx",
     ],
 }
 

@@ -3,8 +3,10 @@ import pytest
 
 from prepare_times_nz.stage_3.oil_price_projections import prepare_oil_price_projections
 from prepare_times_nz.stage_4.baseyear.oil_and_gas import (
-    get_imported_fuel_costs,
-    select_baseline_crude_prices,
+    format_import_price_scenario,
+    get_crude_product_costs,
+    get_lpg_import_costs,
+    select_crude_prices,
 )
 
 
@@ -30,7 +32,7 @@ def test_preparing_extracts_rebases_by_currency_year_not_observation_year():
         prepare_oil_price_projections([older, older], index)
 
 
-def test_baseline_uses_all_projection_years_from_the_selected_source_and_scenario():
+def test_historical_and_future_crude_can_come_from_different_sources():
     weo = pd.DataFrame(
         {
             "Source": ["Outlook A"] * 5 + ["Outlook B"],
@@ -47,13 +49,16 @@ def test_baseline_uses_all_projection_years_from_the_selected_source_and_scenari
             "PriceBaseYear": 2023,
         }
     )
-    crude = select_baseline_crude_prices(weo, "Outlook A", "Selected")
+    historical = select_crude_prices(weo, "Outlook A", "Historical")
+    assert historical["Year"].tolist() == [2023]
+
+    crude = select_crude_prices(weo, "Outlook A", "Selected")
     assert list(zip(crude["Year"], crude["Price"])) == [
-        (2023, 80),
         (2035, 75),
         (2040, 70),
         (2060, 65),
     ]
+    assert select_crude_prices(weo, "Outlook B", "Selected")["Price"].tolist() == [90]
 
 
 def test_baseline_rejects_prices_in_another_currency_year():
@@ -67,20 +72,12 @@ def test_baseline_rejects_prices_in_another_currency_year():
         }
     )
     with pytest.raises(ValueError, match="2023 USD"):
-        select_baseline_crude_prices(weo, "Outlook A", "STEPS")
+        select_crude_prices(weo, "Outlook A", "STEPS")
 
 
 @pytest.fixture
 def import_inputs():
     crude = pd.DataFrame({"Year": [2030, 2040], "Price": [50, 70], "Unit": "USD/bbl"})
-    prices = pd.DataFrame(
-        {
-            "Fuel": ["LPG", "Natural Gas"],
-            "Unit": "NZD/GJ",
-            "Year": 2030,
-            "Value": [35, 9],
-        }
-    )
     fuels = pd.DataFrame(
         {
             "Fuel": ["Petrol", "Diesel", "Aviation Fuel", "Fuel Oil"],
@@ -103,13 +100,13 @@ def import_inputs():
             "Fuel Oil": 0,
         },
     }
-    return crude, prices, fuels, properties, assumptions
+    return crude, fuels, properties, assumptions
 
 
 def test_import_costs_follow_crude_with_fuel_specific_margins_and_conversion(
     import_inputs,
 ):
-    costs = get_imported_fuel_costs(*import_inputs)
+    costs = get_crude_product_costs(*import_inputs)
     assert costs.set_index(["TechName", "Comm-Out", "Year"])["Cost"].to_dict() == {
         ("IMPPET", "PET", 2030): 60,
         ("IMPPET", "PET", 2040): 80,
@@ -119,17 +116,34 @@ def test_import_costs_follow_crude_with_fuel_specific_margins_and_conversion(
         ("IMPJET", "JET", 2040): 90,
         ("IMPFOL", "FOL", 2030): 50,
         ("IMPFOL", "FOL", 2040): 70,
-        ("IMPLPG", "LPG", 2030): 35,
     }
+
+
+def test_future_lpg_costs_are_separate_from_historical_and_natural_gas():
+    prices = pd.DataFrame(
+        {
+            "Fuel": ["LPG", "LPG", "Natural Gas"],
+            "Unit": "NZD/GJ",
+            "Year": [2023, 2030, 2030],
+            "Value": [40, 35, 9],
+        }
+    )
+    lpg = get_lpg_import_costs(prices)
+    assert lpg.loc[lpg["Year"].eq(2023), "Cost"].item() == 40
+    assert format_import_price_scenario(lpg).to_dict("records") == [
+        {"Attribute": "COST", "Pset_PN": "IMPLPG", "Year": 2030, "AllRegions": 35}
+    ]
+    with pytest.raises(ValueError, match="costs after 2023"):
+        format_import_price_scenario(lpg.loc[lpg["Year"].eq(2023)])
 
 
 def test_duplicate_crude_years_are_rejected(import_inputs):
     crude, *inputs = import_inputs
     with pytest.raises(ValueError, match="one finite crude price"):
-        get_imported_fuel_costs(pd.concat([crude, crude]), *inputs)
+        get_crude_product_costs(pd.concat([crude, crude]), *inputs)
 
 
 def test_missing_product_properties_are_rejected(import_inputs):
-    crude, prices, fuels, properties, assumptions = import_inputs
+    crude, fuels, properties, assumptions = import_inputs
     with pytest.raises(ValueError, match="positive fuel energy content"):
-        get_imported_fuel_costs(crude, prices, fuels, properties.iloc[1:], assumptions)
+        get_crude_product_costs(crude, fuels, properties.iloc[1:], assumptions)
