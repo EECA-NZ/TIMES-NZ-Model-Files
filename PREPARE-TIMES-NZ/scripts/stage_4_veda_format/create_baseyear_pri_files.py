@@ -20,7 +20,7 @@ OUTPUT_LABEL = "Oil & Gas for Veda"
 
 def gas_veda(inputs, output, prices, fuel_codes):
     """Write VEDA inputs for natural gas deliverability and production."""
-    fields = pd.read_csv(STAGE_3_DATA / "oil_and_gas/oil_and_gas_projections.csv")
+    fields = pd.read_csv(STAGE_3_DATA / "oil_and_gas/domestic_gas_projections.csv")
     emissions = pd.read_csv(inputs / "fugitive_emission_factors.csv")
     fields = oil_and_gas.aggregate_fields(fields, oil_and_gas.FIELD_MAPPING)
     df_2p = oil_and_gas.get_veda_deliverability(fields, resource_types=["2P"])

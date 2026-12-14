@@ -266,7 +266,7 @@ STAGE_2: dict[str, list[str]] = {
 # Stage-3: scenario and subres files
 STAGE_3: dict[str, list[str]] = {
     "demand_projections": ["demand_projections/industrial_demand_index.csv"],
-    "supply_projections": ["oil_and_gas/oil_and_gas_projections.csv"],
+    "supply_projections": ["oil_and_gas/domestic_gas_projections.csv"],
     "oil_price_projections": ["oil_and_gas/oil_price_projections.csv"],
     "electricity/solar_prepare_epw": ["electricity/solar_af/prepared_epw/.prepared"],
     "electricity/solar_run_hourly_profiles": [
