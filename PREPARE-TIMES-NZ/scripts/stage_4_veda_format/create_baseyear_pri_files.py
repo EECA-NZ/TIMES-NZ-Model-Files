@@ -11,7 +11,6 @@ from prepare_times_nz.utilities.data_in_out import _save_data
 from prepare_times_nz.utilities.filepaths import (
     ASSUMPTIONS,
     CONCORDANCES,
-    EXTERNAL_DATA,
     STAGE_3_DATA,
     STAGE_4_DATA,
 )
@@ -35,12 +34,15 @@ def gas_veda(inputs, output, prices, fuel_codes):
 
 def oil_veda(inputs, output, prices, fuel_codes):
     """Write VEDA import costs from the crude path and direct LPG prices."""
-    weo = pd.read_csv(EXTERNAL_DATA / "iea/weo_2024_crude.csv")
+    projections = pd.read_csv(STAGE_3_DATA / "oil_and_gas/oil_price_projections.csv")
     properties = pd.read_csv(inputs / "fuel_properties.csv")
     with (inputs / "oil_price_assumptions.toml").open("rb") as file:
         assumptions = tomllib.load(file)
 
-    crude = oil_and_gas.select_baseline_crude_prices(weo)
+    baseline = assumptions["baseline"]
+    crude = oil_and_gas.select_baseline_crude_prices(
+        projections, baseline["source"], baseline["scenario"]
+    )
     import_costs = oil_and_gas.get_imported_fuel_costs(
         crude, prices, fuel_codes, properties, assumptions
     )

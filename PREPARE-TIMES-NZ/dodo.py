@@ -267,6 +267,7 @@ STAGE_2: dict[str, list[str]] = {
 STAGE_3: dict[str, list[str]] = {
     "demand_projections": ["demand_projections/industrial_demand_index.csv"],
     "supply_projections": ["oil_and_gas/oil_and_gas_projections.csv"],
+    "oil_price_projections": ["oil_and_gas/oil_price_projections.csv"],
     "electricity/solar_prepare_epw": ["electricity/solar_af/prepared_epw/.prepared"],
     "electricity/solar_run_hourly_profiles": [
         "electricity/solar_af/hourly/all_scenarios_hourly_long.csv"
@@ -288,6 +289,8 @@ STAGE_3: dict[str, list[str]] = {
 }
 
 STAGE_3_INPUTS: dict[str, list[Path]] = {
+    "oil_price_projections": _files_in_path(EXTERNAL_DATA / "iea", "weo_*_crude.csv")
+    + [PREP_LOCATION / "src/prepare_times_nz/stage_3/oil_price_projections.py"],
     "electricity/solar_prepare_epw": _files_in_path(DATA_RAW / "external_data/niwa"),
 }
 
@@ -512,12 +515,8 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
                 PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/transport.py"
             )
         if stem == "create_baseyear_pri_files":
-            source_inputs.extend(
-                [
-                    PREP_LOCATION
-                    / "src/prepare_times_nz/stage_4/baseyear/oil_and_gas.py",
-                    EXTERNAL_DATA / "iea/weo_2024_crude.csv",
-                ]
+            source_inputs.append(
+                PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/oil_and_gas.py"
             )
         stage_1_deps = [
             _intermediate_out(p, S1_DIR) for p in STAGE_4_DEPS.get(stem, [])

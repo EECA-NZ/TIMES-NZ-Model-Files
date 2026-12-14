@@ -1,32 +1,63 @@
 import pandas as pd
 import pytest
 
+from prepare_times_nz.stage_3.oil_price_projections import combine_oil_price_projections
 from prepare_times_nz.stage_4.baseyear.oil_and_gas import (
     get_imported_fuel_costs,
     select_baseline_crude_prices,
 )
 
 
-def test_baseline_selects_only_the_existing_price_years_and_scenarios():
-    weo = pd.DataFrame(
+def test_combining_extracts_keeps_overlapping_scenarios_and_currency_years():
+    older = pd.DataFrame(
         {
-            "Year": [2023, 2030, 2040, 2050, 2050],
-            "Scenario": ["Historical", "STEPS", "STEPS", "STEPS", "NZE"],
-            "Price": [80, 75, 70, 65, 20],
+            "Source": ["Outlook A", "Outlook A"],
+            "Scenario": ["Historical", "STEPS"],
+            "Year": [2023, 2050],
+            "Price": [80, 75],
+            "Unit": "USD/bbl",
             "PriceBaseYear": 2023,
         }
     )
-    crude = select_baseline_crude_prices(weo)
+    newer = older.iloc[[1]].assign(Source="Outlook B", PriceBaseYear=2024, Price=90)
+    combined = combine_oil_price_projections([older, newer])
+    pd.testing.assert_frame_equal(
+        combined, pd.concat([older, newer], ignore_index=True)
+    )
+    with pytest.raises(ValueError, match="Duplicate crude price"):
+        combine_oil_price_projections([older, older])
+
+
+def test_baseline_uses_all_projection_years_from_the_selected_source_and_scenario():
+    weo = pd.DataFrame(
+        {
+            "Source": ["Outlook A"] * 5 + ["Outlook B"],
+            "Year": [2023, 2035, 2040, 2060, 2060, 2060],
+            "Scenario": [
+                "Historical",
+                "Selected",
+                "Selected",
+                "Selected",
+                "NZE",
+                "Selected",
+            ],
+            "Price": [80, 75, 70, 65, 20, 90],
+            "PriceBaseYear": 2023,
+        }
+    )
+    crude = select_baseline_crude_prices(weo, "Outlook A", "Selected")
     assert list(zip(crude["Year"], crude["Price"])) == [
         (2023, 80),
-        (2030, 75),
-        (2050, 65),
+        (2035, 75),
+        (2040, 70),
+        (2060, 65),
     ]
 
 
 def test_baseline_rejects_prices_in_another_currency_year():
     weo = pd.DataFrame(
         {
+            "Source": "Outlook A",
             "Year": [2023, 2030, 2050],
             "Scenario": ["Historical", "STEPS", "STEPS"],
             "Price": [80, 75, 65],
@@ -34,7 +65,7 @@ def test_baseline_rejects_prices_in_another_currency_year():
         }
     )
     with pytest.raises(ValueError, match="2023 USD"):
-        select_baseline_crude_prices(weo)
+        select_baseline_crude_prices(weo, "Outlook A", "STEPS")
 
 
 @pytest.fixture

@@ -2,7 +2,7 @@
 
 We assume that we will continue to be able to import oil products as required. This includes petrol, diesel, aviation fuel, and fuel oil. We assume no limitations on the potential import quantities, and that prices are in line with global oil price outlooks. We assume other price components of oil products, including refining margins and transport costs, remain the same across the projection period. We hold the exchange rate constant at 1.68 NZD per USD.
 
-The baseline reads `data_raw/external_data/iea/weo_2024_crude.csv`, using the 2023 historical price and the 2030 and 2050 Stated Policies Scenario (STEPS) projections from the International Energy Agency’s World Energy Outlook[^weo]. The source is already in 2023 USD, so no currency rebasing is needed. The fixed landed-cost margins and conversion factors are in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml`. The pipeline adds each product margin to crude, then converts to NZD/GJ using the fuel properties. LPG import prices stay independent of crude.
+Stage 3 combines all published World Energy Outlook crude price points into `oil_and_gas/oil_price_projections.csv`, retaining the source, scenario, year and original dollar basis. Stage 4 uses the baseline selection in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml`: the 2023 historical price and every published Stated Policies Scenario (STEPS) projection from WEO 2024[^weo]. Those prices are already in 2023 USD, so no currency rebasing is needed. Stage 4 adds the configured landed-cost margins and converts to NZD/GJ using each fuel's properties. LPG import prices stay independent of crude.
 
 
 
@@ -13,13 +13,13 @@ The resulting product prices are:
 :name: tab_imported_fuel_assumptions
 :header-rows: 1
 
-Fuel,2023,2030,2050
-Crude oil USD/barrel[^iea_crude],82,79,75
-Petrol landed cost USD/barrel[^importer_costs],104.6,101.6,97.6
-Diesel landed cost USD/barrel,113.6,110.6,106.6
-Aviation fuel USD/barrel[^jet_crack],102,99,95
-Fuel oil USD/barrel[^fuel_oil],82,79,75
-LPG NZD/GJ[^lpg_import],42,41,40
+Fuel,2023,2030,2040,2050
+Crude oil USD/barrel[^iea_crude],82,79,77,75
+Petrol landed cost USD/barrel[^importer_costs],104.6,101.6,99.6,97.6
+Diesel landed cost USD/barrel,113.6,110.6,108.6,106.6
+Aviation fuel USD/barrel[^jet_crack],102,99,97,95
+Fuel oil USD/barrel[^fuel_oil],82,79,77,75
+LPG NZD/GJ[^lpg_import],42,41,,40
 ```
 
 

@@ -89,16 +89,20 @@ def get_nga_paramaters(prices, fuel_codes, emissions):
     return df
 
 
-def select_baseline_crude_prices(weo):
-    """Select the original TIMES-NZ price years from WEO 2024."""
-    historical = weo["Scenario"].eq("Historical") & weo["Year"].eq(2023)
-    forecast = weo["Scenario"].eq("STEPS") & weo["Year"].isin([2030, 2050])
-    crude = weo.loc[historical | forecast]
-    if set(crude["Year"]) != {2023, 2030, 2050} or not (
-        crude["PriceBaseYear"].eq(2023).all()
+def select_baseline_crude_prices(projections, source, scenario):
+    """Select the 2023 historical point and all published projection years."""
+    path = projections.loc[projections["Source"].eq(source)]
+    historical = path.loc[path["Scenario"].eq("Historical") & path["Year"].eq(2023)]
+    forecast = path.loc[path["Scenario"].eq(scenario) & path["Year"].gt(2023)]
+    crude = pd.concat([historical, forecast])
+    if (
+        len(historical) != 1
+        or forecast.empty
+        or not crude["PriceBaseYear"].eq(2023).all()
     ):
         raise ValueError(
-            "Expected 2023 historical and 2030/2050 STEPS prices in 2023 USD"
+            f"Expected a 2023 historical price and {scenario} projections "
+            f"in 2023 USD from {source}"
         )
     return crude
 
