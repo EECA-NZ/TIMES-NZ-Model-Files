@@ -2,7 +2,9 @@
 
 We assume that we will continue to be able to import oil products as required. This includes petrol, diesel, aviation fuel, and fuel oil. We assume no limitations on the potential import quantities, and that prices are in line with global oil price outlooks. We assume other price components of oil products, including refining margins and transport costs, remain the same across the projection period. We hold the exchange rate constant at 1.68 NZD per USD.
 
-Stage 3 combines all published World Energy Outlook crude price points into `oil_and_gas/oil_price_projections.csv`, retaining the source, scenario, year and original dollar basis. Stage 4 uses the baseline selection in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml`: the 2023 historical price and every published Stated Policies Scenario (STEPS) projection from WEO 2024[^weo]. Those prices are already in 2023 USD, so no currency rebasing is needed. Stage 4 adds the configured landed-cost margins and converts to NZD/GJ using each fuel's properties. LPG import prices stay independent of crude.
+Stage 3 combines all published World Energy Outlook crude price points into `oil_and_gas/oil_price_projections.csv`, retaining the source, scenario and observation year. It rebases prices to 2023 USD using the annual US GDP implicit price deflator from `data_raw/external_data/fred/usd_deflators.csv`: each price is multiplied by the 2023 index divided by the index for its published `PriceBaseYear`. The original prices and dollar bases remain in the raw extracts.
+
+Stage 4 uses the baseline selection in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml`: the 2023 historical price and every published Stated Policies Scenario (STEPS) projection from WEO 2024[^weo]. Those prices are already in 2023 USD and are unchanged by rebasing. Stage 4 adds the configured landed-cost margins and converts to NZD/GJ using each fuel's properties. LPG import prices stay independent of crude.
 
 
 

@@ -1,11 +1,13 @@
-"""Combine published crude price points without changing their currency basis."""
+"""Combine published crude price points in the model's 2023 dollar basis."""
 
 import numpy as np
 import pandas as pd
 
+from prepare_times_nz.utilities.deflator import deflate_data
 
-def combine_oil_price_projections(extracts):
-    """Keep one price per source, scenario and year, with source metadata."""
+
+def prepare_oil_price_projections(extracts, index_data):
+    """Keep one price in 2023 USD per source, scenario and observation year."""
     if not extracts or any(extract.empty for extract in extracts):
         raise ValueError("Expected non-empty crude oil price extracts")
 
@@ -24,4 +26,6 @@ def combine_oil_price_projections(extracts):
         )
     if prices.duplicated(key).any():
         raise ValueError("Duplicate crude price for a source, scenario and year")
-    return prices
+    return deflate_data(
+        prices, 2023, ["Price"], method="us_gdp_deflator", index_data=index_data
+    )

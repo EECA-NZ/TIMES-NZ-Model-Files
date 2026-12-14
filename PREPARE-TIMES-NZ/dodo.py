@@ -290,7 +290,11 @@ STAGE_3: dict[str, list[str]] = {
 
 STAGE_3_INPUTS: dict[str, list[Path]] = {
     "oil_price_projections": _files_in_path(EXTERNAL_DATA / "iea", "weo_*_crude.csv")
-    + [PREP_LOCATION / "src/prepare_times_nz/stage_3/oil_price_projections.py"],
+    + [
+        EXTERNAL_DATA / "fred/usd_deflators.csv",
+        PREP_LOCATION / "src/prepare_times_nz/stage_3/oil_price_projections.py",
+        PREP_LOCATION / "src/prepare_times_nz/utilities/deflator.py",
+    ],
     "electricity/solar_prepare_epw": _files_in_path(DATA_RAW / "external_data/niwa"),
 }
 

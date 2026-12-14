@@ -1,14 +1,14 @@
 import pandas as pd
 import pytest
 
-from prepare_times_nz.stage_3.oil_price_projections import combine_oil_price_projections
+from prepare_times_nz.stage_3.oil_price_projections import prepare_oil_price_projections
 from prepare_times_nz.stage_4.baseyear.oil_and_gas import (
     get_imported_fuel_costs,
     select_baseline_crude_prices,
 )
 
 
-def test_combining_extracts_keeps_overlapping_scenarios_and_currency_years():
+def test_preparing_extracts_rebases_by_currency_year_not_observation_year():
     older = pd.DataFrame(
         {
             "Source": ["Outlook A", "Outlook A"],
@@ -19,13 +19,15 @@ def test_combining_extracts_keeps_overlapping_scenarios_and_currency_years():
             "PriceBaseYear": 2023,
         }
     )
-    newer = older.iloc[[1]].assign(Source="Outlook B", PriceBaseYear=2024, Price=90)
-    combined = combine_oil_price_projections([older, newer])
-    pd.testing.assert_frame_equal(
-        combined, pd.concat([older, newer], ignore_index=True)
+    newer = older.iloc[[1]].assign(Source="Outlook B", PriceBaseYear=2024, Price=100)
+    index = pd.DataFrame({"Year": [2023, 2024], "GDP_Deflator": [100.0, 125.0]})
+    combined = prepare_oil_price_projections([older, newer], index)
+    expected = pd.concat([older, newer], ignore_index=True).assign(
+        Price=[80.0, 75.0, 80.0], PriceBaseYear=2023
     )
+    pd.testing.assert_frame_equal(combined, expected)
     with pytest.raises(ValueError, match="Duplicate crude price"):
-        combine_oil_price_projections([older, older])
+        prepare_oil_price_projections([older, older], index)
 
 
 def test_baseline_uses_all_projection_years_from_the_selected_source_and_scenario():
