@@ -329,9 +329,6 @@ STAGE_4: dict[str, list[str]] = {
     "create_baseyear_pri_files": [
         "base_year_pri/deliverability_forecasts_2p.csv",
         "base_year_pri/imported_fuel_costs.csv",
-        "scen_oil_prices/lpg_import_costs.csv",
-        "scen_oil_prices/oil_price_STEPS.csv",
-        "scen_oil_prices/oil_price_NZE.csv",
     ],
     # new techs (subres files)
     "create_newtechs_tra_files": ["subres_tra/future_transport_processes.csv"],
@@ -344,6 +341,11 @@ STAGE_4: dict[str, list[str]] = {
     "create_common_constraints": ["sys_settings/banned_techs.csv"],
     # scenario files
     "create_standard_scenarios": ["scen_carbon_prices/carbon_price_steady.csv"],
+    "create_scenario_oil_prices": [
+        "scen_oil_prices/lpg_import_costs.csv",
+        "scen_oil_prices/oil_price_STEPS.csv",
+        "scen_oil_prices/oil_price_NZE.csv",
+    ],
     "create_dem_proj_files": ["scen_demand/driver_allocations.csv"],
     "create_load_curves": [
         "scen_com_fr/com_fr_industry.csv",
@@ -523,7 +525,7 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
             source_inputs.append(
                 PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/transport.py"
             )
-        if stem == "create_baseyear_pri_files":
+        if stem in {"create_baseyear_pri_files", "create_scenario_oil_prices"}:
             source_inputs.append(
                 PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/oil_and_gas.py"
             )
