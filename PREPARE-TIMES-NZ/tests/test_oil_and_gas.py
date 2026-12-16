@@ -7,6 +7,7 @@ from prepare_times_nz.stage_4.baseyear.oil_and_gas import (
     get_crude_product_costs,
     get_lpg_import_costs,
     select_crude_prices,
+    select_historical_crude_prices,
 )
 
 
@@ -32,7 +33,40 @@ def test_preparing_extracts_rebases_by_currency_year_not_observation_year():
         prepare_oil_price_projections([older, older], index)
 
 
-def test_historical_and_future_crude_can_come_from_different_sources():
+def test_historical_crude_uses_the_configured_source_for_each_year():
+    weo = pd.DataFrame(
+        {
+            "Source": ["Outlook A", "Outlook B", "Outlook A", "Outlook B", "Outlook C"],
+            "Year": [2023, 2024, 2024, 2024, 2025],
+            "Scenario": [
+                "Historical",
+                "Historical",
+                "Historical",
+                "STEPS",
+                "Historical",
+            ],
+            "Price": [80, 77, 79, 75, 68],
+            "PriceBaseYear": 2023,
+        }
+    )
+    sources = {"2023": "Outlook A", "2024": "Outlook B", "2025": "Outlook C"}
+    historical = select_historical_crude_prices(weo, sources)
+    assert historical.set_index("Year")["Price"].to_dict() == {
+        2023: 80,
+        2024: 77,
+        2025: 68,
+    }
+
+    for invalid in (
+        weo.drop(index=1),
+        pd.concat([weo, weo.iloc[[1]]]),
+        weo.assign(PriceBaseYear=weo["Year"]),
+    ):
+        with pytest.raises(ValueError, match="2024 in 2023 USD from Outlook B"):
+            select_historical_crude_prices(invalid, sources)
+
+
+def test_future_crude_selects_only_the_requested_path():
     weo = pd.DataFrame(
         {
             "Source": ["Outlook A"] * 5 + ["Outlook B"],
@@ -49,16 +83,17 @@ def test_historical_and_future_crude_can_come_from_different_sources():
             "PriceBaseYear": 2023,
         }
     )
-    historical = select_crude_prices(weo, "Outlook A", "Historical")
-    assert historical["Year"].tolist() == [2023]
-
-    crude = select_crude_prices(weo, "Outlook A", "Selected")
+    crude = select_crude_prices(weo, "Outlook A", "Selected", 2025)
     assert list(zip(crude["Year"], crude["Price"])) == [
         (2035, 75),
         (2040, 70),
         (2060, 65),
     ]
-    assert select_crude_prices(weo, "Outlook B", "Selected")["Price"].tolist() == [90]
+    assert select_crude_prices(weo, "Outlook B", "Selected", 2025)[
+        "Price"
+    ].tolist() == [90]
+    with pytest.raises(ValueError, match="forecast prices after 2035"):
+        select_crude_prices(weo, "Outlook A", "Selected", 2035)
 
 
 def test_baseline_rejects_prices_in_another_currency_year():
@@ -72,7 +107,7 @@ def test_baseline_rejects_prices_in_another_currency_year():
         }
     )
     with pytest.raises(ValueError, match="2023 USD"):
-        select_crude_prices(weo, "Outlook A", "STEPS")
+        select_crude_prices(weo, "Outlook A", "STEPS", 2025)
 
 
 @pytest.fixture

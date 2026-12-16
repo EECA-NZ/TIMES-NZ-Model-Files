@@ -1,7 +1,8 @@
-# Common 2023 historical price for the base-year workbook.
-# Only WEO 2024 includes a 2023 price!
+# Observation year to source for fixed historical prices in the primary workbook.
 [historical]
-source = "IEA World Energy Outlook 2024"
+2023 = "IEA World Energy Outlook 2024"
+2024 = "IEA World Energy Outlook 2025"
+2025 = "IEA World Energy Outlook 2026"
 
 # Future paths selected from the Stage 3 catalogue. The table names match
 # the suffixes of the VEDA workbooks declared in user_config/scenarios/OilPrices.toml.

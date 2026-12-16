@@ -33,14 +33,14 @@ def gas_veda(inputs, output, prices, fuel_codes):
 
 
 def oil_veda(inputs, output, prices, fuel_codes):
-    """Write common 2023 import costs."""
+    """Write fixed historical import costs shared by all scenarios."""
     projections = pd.read_csv(STAGE_3_DATA / "oil_and_gas/oil_price_projections.csv")
     properties = pd.read_csv(inputs / "fuel_properties.csv")
     with (inputs / "oil_price_assumptions.toml").open("rb") as file:
         assumptions = tomllib.load(file)
 
-    historical = oil_and_gas.select_crude_prices(
-        projections, assumptions["historical"]["source"], "Historical"
+    historical = oil_and_gas.select_historical_crude_prices(
+        projections, assumptions["historical"]
     )
     lpg = oil_and_gas.get_lpg_import_costs(prices)
     base_costs = pd.concat(

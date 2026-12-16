@@ -89,17 +89,36 @@ def get_nga_paramaters(prices, fuel_codes, emissions):
     return df
 
 
-def select_crude_prices(projections, source, scenario):
-    """Select the shared 2023 historical point or one future-only scenario."""
-    years = projections["Year"]
-    selected_years = years.eq(2023) if scenario == "Historical" else years.gt(2023)
+def select_historical_crude_prices(projections, sources_by_year):
+    """Select one historical crude price per configured observation year."""
+    if "2023" not in sources_by_year:
+        raise ValueError("Configure a historical crude price source for 2023")
+
+    historical = projections.loc[projections["Scenario"].eq("Historical")]
+    prices = []
+    for year, source in sources_by_year.items():
+        crude = historical.loc[
+            historical["Year"].eq(int(year)) & historical["Source"].eq(source)
+        ]
+        if len(crude) != 1 or not crude["PriceBaseYear"].eq(2023).all():
+            raise ValueError(
+                f"Expected one historical price for {year} in 2023 USD from {source}"
+            )
+        prices.append(crude)
+    return pd.concat(prices, ignore_index=True)
+
+
+def select_crude_prices(projections, source, scenario, last_historical_year):
+    """Select one future crude path without overlapping the historical prices."""
     crude = projections.loc[
-        projections["Source"].eq(source)
-        & projections["Scenario"].eq(scenario)
-        & selected_years
+        projections["Source"].eq(source) & projections["Scenario"].eq(scenario)
     ]
     if crude.empty or not crude["PriceBaseYear"].eq(2023).all():
         raise ValueError(f"Expected {scenario} prices in 2023 USD from {source}")
+    if scenario == "Historical" or not crude["Year"].gt(last_historical_year).all():
+        raise ValueError(
+            f"Expected {scenario} forecast prices after {last_historical_year}"
+        )
     return crude
 
 

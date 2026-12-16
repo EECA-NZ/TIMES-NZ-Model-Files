@@ -32,9 +32,10 @@ def main():
     future_lpg = oil_and_gas.format_import_price_scenario(lpg)
     _save_data(future_lpg, "lpg_import_costs.csv", "Oil & Gas for Veda", output)
 
+    last_historical_year = max(map(int, assumptions["historical"]))
     for name, path in assumptions["scenarios"].items():
         crude = oil_and_gas.select_crude_prices(
-            projections, path["source"], path["scenario"]
+            projections, path["source"], path["scenario"], last_historical_year
         )
         costs = oil_and_gas.get_crude_product_costs(
             crude, fuel_codes, properties, assumptions
