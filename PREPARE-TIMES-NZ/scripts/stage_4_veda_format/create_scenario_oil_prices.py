@@ -15,7 +15,10 @@ from prepare_times_nz.utilities.filepaths import (
 
 
 def main():
-    """Write future LPG costs and one import-cost table per configured crude path."""
+    """
+    Write future LPG costs and one import-cost table per configured crude path.
+    Note: parameters are in the oil_price_assumptions.toml file - change those there
+    """
     inputs = ASSUMPTIONS / "oil_and_gas"
     output = STAGE_4_DATA / "scen_oil_prices"
     prices = pd.read_csv(inputs / "commodity_prices.csv")

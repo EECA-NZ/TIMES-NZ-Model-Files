@@ -1,16 +1,21 @@
 # Common 2023 historical price for the base-year workbook.
+# Only WEO 2024 includes a 2023 price!
 [historical]
 source = "IEA World Energy Outlook 2024"
 
 # Future paths selected from the Stage 3 catalogue. The table names match
 # the suffixes of the VEDA workbooks declared in user_config/scenarios/OilPrices.toml.
 [scenarios.STEPS]
-source = "IEA World Energy Outlook 2024"
+source = "IEA World Energy Outlook 2026"
 scenario = "STEPS"
 
 [scenarios.NZE]
-source = "IEA World Energy Outlook 2024"
+source = "IEA World Energy Outlook 2026"
 scenario = "NZE"
+
+[scenarios.ARC]
+source = "IEA World Energy Outlook 2026"
+scenario = "ARC"
 
 [conversion]
 usd_to_nzd = 1.68 # NZD per USD, held constant over the projection.
