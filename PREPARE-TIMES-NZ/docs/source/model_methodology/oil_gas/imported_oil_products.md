@@ -12,6 +12,8 @@ For petrol and diesel forecasts, Stage 4 finds the latest year shared by full-ye
 
 The same TOML selects STEPS, NZE and ARC from WEO 2026, exported by `user_config/scenarios/OilPrices.toml` to separate `SuppXLS/Scen_OilPrice_*` workbooks. Use one oil price workbook per case. TIMES interpolates between the last historical and first forecast points; Stage 4 does not fill the gap.
 
+The custom EECA SHOCK path is a separate forecast sensitivity, not a WEO projection. Its scenario entry sets `file` to `custom_oil_price_shock.csv` relative to the oil and gas assumptions directory. Stage 3 keeps the CSV's forecast years, assigns the configured source, and rebases its 2025 USD/bbl prices just like the WEO extracts. Stage 4 exports `SuppXLS/Scen_OilPrice_SHOCK.xlsx`; no existing case selects it.
+
 LPG import prices stay independent of crude. The future LPG cost points are shared across oil price scenarios in `SuppXLS/Scen_Base_Constraints.xlsx`.
 
 For comparison, this legacy WEO 2024 STEPS example[^weo] shows the old fixed-uplift approach. These are not the current model inputs:

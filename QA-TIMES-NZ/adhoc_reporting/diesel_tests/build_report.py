@@ -14,8 +14,8 @@ def main():
         (
             "crude_prices.svg",
             "Input crude oil prices",
-            "WEO 2026 CPS (Current Policies Scenario) is shown for price comparison only. "
-            "No CPS run is included in the results below.",
+            "WEO 2026 CPS (Current Policies Scenario) and the custom EECA SHOCK "
+            "path are shown for price comparison only. Neither has a run below.",
         ),
         (
             "emissions.svg",

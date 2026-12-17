@@ -15,9 +15,8 @@ PREP = BUILD.parents[3] / "PREPARE-TIMES-NZ"
 CASES = {
     "STEPS": "steady",
     "NZE": "steady-cheap-oil",
-    "ARC": "steady-arc-oil",
 }
-LINE_STYLES = {"Historical": "k-", "STEPS": "-", "NZE": "--", "ARC": "-.", "CPS": ":"}
+LINE_STYLES = {"Historical": "k-", "STEPS": "-", "NZE": "--", "CPS": ":"}
 EV_FLEETS = ("Light Passenger Vehicle", "Heavy Truck")
 
 
@@ -47,7 +46,7 @@ def latest_runs(solves):
 
 
 def load_crude_prices():
-    """Read the PREP price paths and add WEO 2026 CPS for comparison only."""
+    """Read configured PREP paths and add WEO 2026 CPS for comparison."""
     data = pd.read_csv(
         PREP
         / "data_intermediate/stage_3_scenario_data/oil_and_gas/oil_price_projections.csv"
@@ -67,7 +66,11 @@ def load_crude_prices():
         prices.loc[historical_keys].droplevel(["Scenario", "Source"]).sort_index()
     )
     series = {}
-    selections = {label: assumptions["scenarios"][label] for label in CASES}
+    selections = {
+        label: selection
+        for label, selection in assumptions["scenarios"].items()
+        if label != "ARC"
+    }
     selections["CPS"] = {"scenario": "CPS", "source": "IEA World Energy Outlook 2026"}
     for label, selection in selections.items():
         future = prices.xs(
@@ -126,7 +129,9 @@ def plot_series(ax, data, title, unit):
     """Plot all cases with consistent scenario styling."""
     for label in data:
         points = data[label].dropna()
-        ax.plot(points.index, points, LINE_STYLES[label], marker=".", label=label)
+        ax.plot(
+            points.index, points, LINE_STYLES.get(label, "-"), marker=".", label=label
+        )
     ax.set(title=title, xlabel="Year", ylabel=unit)
     ax.xaxis.get_major_locator().set_params(integer=True)
     ax.grid(axis="y", alpha=0.25)
@@ -165,7 +170,7 @@ def save_ev_chart(runs):
 
 
 def main():
-    """Compare assumptions and annual model outputs across the three runs."""
+    """Compare assumptions and annual model outputs for the selected runs."""
     runs = latest_runs(SOLVES)
     crude = load_crude_prices()
     emissions = load_series(runs, "emissions/emissions.csv", "Mt CO2e")

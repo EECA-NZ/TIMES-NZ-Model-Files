@@ -350,6 +350,7 @@ STAGE_4: dict[str, list[str]] = {
         "scen_oil_prices/oil_price_STEPS.csv",
         "scen_oil_prices/oil_price_NZE.csv",
         "scen_oil_prices/oil_price_ARC.csv",
+        "scen_oil_prices/oil_price_SHOCK.csv",
     ],
     "create_dem_proj_files": ["scen_demand/driver_allocations.csv"],
     "create_load_curves": [
@@ -370,6 +371,7 @@ STAGE_5: dict[str, list[str]] = {
         "SuppXLS/Scen_OilPrice_STEPS.xlsx",
         "SuppXLS/Scen_OilPrice_NZE.xlsx",
         "SuppXLS/Scen_OilPrice_ARC.xlsx",
+        "SuppXLS/Scen_OilPrice_SHOCK.xlsx",
     ],
 }
 

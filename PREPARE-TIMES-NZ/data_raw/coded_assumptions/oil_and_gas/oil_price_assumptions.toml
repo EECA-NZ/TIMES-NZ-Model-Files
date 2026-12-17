@@ -18,6 +18,15 @@ scenario = "NZE"
 source = "IEA World Energy Outlook 2026"
 scenario = "ARC"
 
+[scenarios.CPS]
+source = "IEA World Energy Outlook 2026"
+scenario = "CPS"
+
+[scenarios.SHOCK]
+source = "Custom EECA Shock"
+scenario = "SHOCK"
+file = "custom_oil_price_shock.csv"
+
 [conversion]
 usd_to_nzd = 1.68 # NZD per USD, held constant over the projection.
 litres_per_barrel = 158.987 # Physical conversion; energy content varies by fuel.
