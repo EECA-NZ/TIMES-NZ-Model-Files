@@ -5,6 +5,8 @@ from prepare_times_nz.stage_3.oil_price_projections import prepare_oil_price_pro
 from prepare_times_nz.stage_4.baseyear.oil_and_gas import (
     format_import_price_scenario,
     get_crude_product_costs,
+    get_forecast_landed_margins,
+    get_landed_product_costs,
     get_lpg_import_costs,
     select_crude_prices,
     select_historical_crude_prices,
@@ -126,16 +128,36 @@ def import_inputs():
             "ncv_mjpkg": [20, 40, 20, 20],
         }
     )
-    assumptions = {
-        "conversion": {"usd_to_nzd": 2, "litres_per_barrel": 100},
-        "landed_margin_usd_per_barrel": {
-            "Petrol": 10,
-            "Diesel": 30,
-            "Aviation Fuel": 20,
-            "Fuel Oil": 0,
-        },
-    }
-    return crude, fuels, properties, assumptions
+    conversion = {"usd_to_nzd": 2, "litres_per_barrel": 100}
+    margins = {"Petrol": 10, "Diesel": 30, "Aviation Fuel": 20, "Fuel Oil": 0}
+    return crude, fuels, properties, conversion, margins
+
+
+def test_mbie_history_is_direct_and_forecast_uses_latest_common_year(import_inputs):
+    crude, fuels, properties, conversion, _ = import_inputs
+    landed = pd.DataFrame(
+        {
+            "Fuel": ["Petrol", "Diesel"] * 3,
+            "Year": [2023, 2023, 2024, 2024, 2025, 2025],
+            "Value": [1.8, 2.0, 1.4, 1.8, 1.0, 1.1],
+            "Unit": "NZD/L",
+            "PriceBaseYear": 2023,
+        }
+    )
+    history = get_landed_product_costs(landed, fuels, properties)
+    assert history.set_index(["TechName", "Year"]).loc[
+        ("IMPDSL", 2025), "Cost"
+    ] == pytest.approx(27.5)
+
+    historical_crude = pd.DataFrame({"Year": [2024, 2023, 2026], "Price": [60, 75, 50]})
+    margins = get_forecast_landed_margins(landed, historical_crude, conversion)
+    assert margins == pytest.approx({"Petrol": 10, "Diesel": 30})
+    forecast = get_crude_product_costs(crude, fuels, properties, conversion, margins)
+    assert forecast.set_index(["TechName", "Year"]).loc[
+        ("IMPDSL", 2030), "Cost"
+    ] == pytest.approx(40)
+    with pytest.raises(ValueError, match="No common historical year"):
+        get_forecast_landed_margins(landed, historical_crude.iloc[[2]], conversion)
 
 
 def test_import_costs_follow_crude_with_fuel_specific_margins_and_conversion(
@@ -179,6 +201,6 @@ def test_duplicate_crude_years_are_rejected(import_inputs):
 
 
 def test_missing_product_properties_are_rejected(import_inputs):
-    crude, fuels, properties, assumptions = import_inputs
+    crude, fuels, properties, conversion, margins = import_inputs
     with pytest.raises(ValueError, match="positive fuel energy content"):
-        get_crude_product_costs(crude, fuels, properties.iloc[1:], assumptions)
+        get_crude_product_costs(crude, fuels, properties.iloc[1:], conversion, margins)

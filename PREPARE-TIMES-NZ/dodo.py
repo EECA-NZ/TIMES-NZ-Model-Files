@@ -172,7 +172,8 @@ STAGE_1_INPUTS: dict[str, list[Path]] = {
     "extract_ea_data": _files_in_path(DATA_RAW / "external_data/electricity_authority"),
     "extract_eeud": _files_in_path(DATA_RAW / "eeca_data/eeud"),
     "extract_gic_data": _files_in_path(DATA_RAW / "external_data/gic"),
-    "extract_mbie_data": _files_in_path(DATA_RAW / "external_data/mbie"),
+    "extract_mbie_data": _files_in_path(DATA_RAW / "external_data/mbie")
+    + [PREP_LOCATION / "src/prepare_times_nz/stage_1/mbie.py"],
     "extract_nrel_data": _files_in_path(DATA_RAW / "external_data/nrel"),
     "extract_snz_data": _files_in_path(DATA_RAW / "external_data/statsnz"),
     # Transport inputs
@@ -212,6 +213,7 @@ STAGE_1: dict[str, list[str]] = {
         "mbie/mbie_ele_only_generation.csv",
         "mbie/mbie_generation_capacity.csv",
         "mbie/mbie_gas_non_energy.csv",
+        "mbie/landed_fuel_costs.csv",
         "mbie/natural_gas_forecasts.csv",
         "mbie/lpg_forecasts.csv",
         "mbie/oil_forecasts.csv",
@@ -316,6 +318,8 @@ DOC_TABLE_OUTPUTS = [
 # Stage-4 scripts that also read stage-1 files directly
 STAGE_4_DEPS: dict[str, list[str]] = {
     "create_baseyear_elc_files": ["mbie/electricity_demand_totals.csv"],
+    "create_baseyear_pri_files": ["mbie/landed_fuel_costs.csv"],
+    "create_scenario_oil_prices": ["mbie/landed_fuel_costs.csv"],
 }
 
 # Stage-4: VEDA-format CSVs. Sentinel target(s) per script
@@ -345,6 +349,7 @@ STAGE_4: dict[str, list[str]] = {
         "scen_oil_prices/lpg_import_costs.csv",
         "scen_oil_prices/oil_price_STEPS.csv",
         "scen_oil_prices/oil_price_NZE.csv",
+        "scen_oil_prices/oil_price_ARC.csv",
     ],
     "create_dem_proj_files": ["scen_demand/driver_allocations.csv"],
     "create_load_curves": [
@@ -364,6 +369,7 @@ STAGE_5: dict[str, list[str]] = {
         "VT_TIMESNZ_TRA.xlsx",
         "SuppXLS/Scen_OilPrice_STEPS.xlsx",
         "SuppXLS/Scen_OilPrice_NZE.xlsx",
+        "SuppXLS/Scen_OilPrice_ARC.xlsx",
     ],
 }
 

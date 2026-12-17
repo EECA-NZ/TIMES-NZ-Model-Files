@@ -1,6 +1,70 @@
 """Pure transformations for MBIE stage-1 source tables."""
 
+import numpy as np
 import pandas as pd
+
+
+def tidy_landed_fuel_costs(data: pd.DataFrame) -> pd.DataFrame:
+    """Average full calendar years of MBIE import costs in 2023 NZD per litre."""
+    labels = data.iloc[:, 0].fillna("").astype(str).str.strip()
+    expected = {
+        8: "NZ cents per litre",
+        9: "Quarter",
+        10: "Nominal",
+        11: "Regular Petrol",
+        12: "Import cost plus freight and insurance",
+        17: "Automotive Diesel",
+        18: "Import cost plus freight and insurance",
+        38: "Consumers Price Index inflation scalar",
+    }
+    if len(labels) <= max(expected) or not all(
+        labels.iloc[row].startswith(label) for row, label in expected.items()
+    ):
+        raise ValueError("Unexpected layout in MBIE Retail price composition")
+
+    quarterly = data.iloc[[12, 18, 38], 1:].T.set_axis(
+        ["Petrol", "Diesel", "CPI"], axis=1
+    )
+    dates = pd.to_datetime(data.iloc[9, 1:])
+    quarters = pd.PeriodIndex(dates, freq="Q")
+    if (
+        quarters.hasnans
+        or not dates.dt.month.isin([3, 6, 9, 12]).all()
+        or quarters.has_duplicates
+    ):
+        raise ValueError(
+            "Expected unique calendar quarters in MBIE Retail price composition"
+        )
+    quarterly.index = quarters
+    quarterly = quarterly.sort_index()
+    coverage = quarterly.groupby(quarterly.index.year).size()
+    full_years = coverage[coverage.eq(4)].index
+    if (
+        2023 not in full_years
+        or list(full_years[full_years >= 2023])
+        != list(range(2023, full_years.max() + 1))
+        or (coverage.loc[2023:].index.max() - full_years.max() > 1)
+    ):
+        raise ValueError(
+            "Expected complete MBIE calendar years from 2023 except the latest year"
+        )
+    quarterly = quarterly.loc[quarterly.index.year.isin(full_years)].apply(
+        pd.to_numeric
+    )
+    if not (np.isfinite(quarterly) & quarterly.gt(0)).all().all():
+        raise ValueError(
+            "Expected positive MBIE import costs and CPI in complete years"
+        )
+
+    cpi_2023 = quarterly.loc["2023", "CPI"].mean()
+    real_costs = quarterly[["Petrol", "Diesel"]].div(quarterly["CPI"], axis=0)
+    annual = real_costs.groupby(real_costs.index.year).mean() * cpi_2023 / 100
+    return (
+        annual.rename_axis("Year")
+        .reset_index()
+        .melt(id_vars="Year", var_name="Fuel", value_name="Value")
+        .assign(Unit="NZD/L", PriceBaseYear=2023)
+    )
 
 
 def tidy_energy_balance(data: pd.DataFrame) -> pd.DataFrame:

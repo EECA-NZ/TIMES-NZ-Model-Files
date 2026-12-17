@@ -25,9 +25,7 @@ litres_per_barrel = 158.987 # Physical conversion; energy content varies by fuel
 # Add these to crude in USD/bbl. They represent landed costs above crude
 # (including refining and freight), excluding taxes, carbon and local distribution.
 [landed_margin_usd_per_barrel]
-# Legacy margins inferred from the model's MBIE importer-cost assumptions.
-Petrol = 22.6
-Diesel = 31.6
+# Petrol and diesel forecast margins are derived from the latest common MBIE/WEO year.
 # Legacy jet refining margin; see the imported oil products methodology.
 "Aviation Fuel" = 20.0
 # Legacy proxy: fuel oil tracks crude one-for-one.

@@ -11,6 +11,7 @@ from prepare_times_nz.utilities.data_in_out import _save_data
 from prepare_times_nz.utilities.filepaths import (
     ASSUMPTIONS,
     CONCORDANCES,
+    STAGE_1_DATA,
     STAGE_3_DATA,
     STAGE_4_DATA,
 )
@@ -35,6 +36,7 @@ def gas_veda(inputs, output, prices, fuel_codes):
 def oil_veda(inputs, output, prices, fuel_codes):
     """Write fixed historical import costs shared by all scenarios."""
     projections = pd.read_csv(STAGE_3_DATA / "oil_and_gas/oil_price_projections.csv")
+    landed = pd.read_csv(STAGE_1_DATA / "mbie/landed_fuel_costs.csv")
     properties = pd.read_csv(inputs / "fuel_properties.csv")
     with (inputs / "oil_price_assumptions.toml").open("rb") as file:
         assumptions = tomllib.load(file)
@@ -45,8 +47,15 @@ def oil_veda(inputs, output, prices, fuel_codes):
     lpg = oil_and_gas.get_lpg_import_costs(prices)
     base_costs = pd.concat(
         [
+            oil_and_gas.get_landed_product_costs(
+                landed.loc[landed["Year"].ge(2023)], fuel_codes, properties
+            ),
             oil_and_gas.get_crude_product_costs(
-                historical, fuel_codes, properties, assumptions
+                historical,
+                fuel_codes,
+                properties,
+                assumptions["conversion"],
+                assumptions["landed_margin_usd_per_barrel"],
             ),
             lpg.loc[lpg["Year"].eq(2023)],
         ]

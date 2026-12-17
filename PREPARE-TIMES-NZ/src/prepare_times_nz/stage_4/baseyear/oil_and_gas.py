@@ -122,7 +122,26 @@ def select_crude_prices(projections, source, scenario, last_historical_year):
     return crude
 
 
-def get_crude_product_costs(crude, fuel_codes, properties, assumptions):
+def get_forecast_landed_margins(landed, historical_crude, conversion):
+    """Derive petrol and diesel uplifts from the latest common historical year."""
+    common = landed.pivot(index="Year", columns="Fuel", values="Value").join(
+        historical_crude.set_index("Year")["Price"], how="inner"
+    )
+    common = common[["Petrol", "Diesel", "Price"]].dropna()
+    if common.empty:
+        raise ValueError(
+            "No common historical year for MBIE petrol, diesel and WEO crude"
+        )
+    latest = common.loc[common.index.max()]
+    landed_usd_per_barrel = (
+        latest[["Petrol", "Diesel"]]
+        * conversion["litres_per_barrel"]
+        / conversion["usd_to_nzd"]
+    )
+    return (landed_usd_per_barrel - latest["Price"]).to_dict()
+
+
+def get_crude_product_costs(crude, fuel_codes, properties, conversion, margins):
     """Apply landed margins to one crude path and return import costs in NZD/GJ."""
     crude = crude[["Year", "Price", "Unit"]].copy()
     crude["Year"] = pd.to_numeric(crude["Year"])
@@ -136,38 +155,54 @@ def get_crude_product_costs(crude, fuel_codes, properties, assumptions):
     ):
         raise ValueError("Expected one finite crude price in USD/bbl per year")
 
-    margins = pd.Series(assumptions["landed_margin_usd_per_barrel"], dtype=float)
-    products = margins.rename_axis("Fuel").reset_index(name="Margin")
-    products = products.merge(fuel_codes, on="Fuel", how="left", validate="1:1")
-    if set(products["Fuel_TIMES"]) != {"PET", "DSL", "FOL", "JET"} or not (
-        np.isfinite(products["Margin"]).all()
+    margins = pd.Series(margins, dtype=float)
+    exchange_rate = conversion["usd_to_nzd"]
+    litres_per_barrel = conversion["litres_per_barrel"]
+    if not (
+        np.isfinite(exchange_rate)
+        and exchange_rate > 0
+        and np.isfinite(litres_per_barrel)
+        and litres_per_barrel > 0
     ):
-        raise ValueError("Expected landed margins for petrol, diesel, jet and fuel oil")
+        raise ValueError("Expected positive exchange rate and litres per barrel")
+    oil = (
+        margins.rename_axis("Fuel").reset_index(name="Margin").merge(crude, how="cross")
+    )
+    oil["Value"] = (oil["Price"] + oil["Margin"]) * exchange_rate / litres_per_barrel
+    return get_landed_product_costs(
+        oil[["Fuel", "Year", "Value"]].assign(Unit="NZD/L", PriceBaseYear=2023),
+        fuel_codes,
+        properties,
+    )
 
-    conversion = assumptions["conversion"]
-    products = products.merge(
+
+def get_landed_product_costs(landed, fuel_codes, properties):
+    """Convert landed product prices in 2023 NZD/L to VEDA import costs in NZD/GJ."""
+    if (
+        landed.empty
+        or not landed["Unit"].eq("NZD/L").all()
+        or not landed["PriceBaseYear"].eq(2023).all()
+        or not np.isfinite(landed["Value"]).all()
+        or landed.duplicated(["Fuel", "Year"]).any()
+    ):
+        raise ValueError(
+            "Expected one finite landed cost in 2023 NZD/L per fuel and year"
+        )
+    oil = landed.merge(
+        fuel_codes[["Fuel", "Fuel_TIMES"]], on="Fuel", how="left", validate="m:1"
+    )
+    if not oil["Fuel_TIMES"].isin(["PET", "DSL", "JET", "FOL"]).all():
+        raise ValueError("Unmapped oil product in landed costs")
+    oil = oil.merge(
         properties[["Fuel_TIMES", "density_kgpl", "ncv_mjpkg"]],
         on="Fuel_TIMES",
         how="left",
-        validate="1:1",
+        validate="m:1",
     )
-    gj_per_barrel = (
-        products["density_kgpl"]
-        * products["ncv_mjpkg"]
-        * conversion["litres_per_barrel"]
-        / 1e3
-    )
-    exchange_rate = conversion["usd_to_nzd"]
-    if not (
-        np.isfinite(gj_per_barrel).all()
-        and gj_per_barrel.gt(0).all()
-        and np.isfinite(exchange_rate)
-        and exchange_rate > 0
-    ):
-        raise ValueError("Expected positive fuel energy content and exchange rate")
-    products["ConversionFactor"] = exchange_rate / gj_per_barrel
-    oil = products.merge(crude, how="cross")
-    oil["Cost"] = (oil["Price"] + oil["Margin"]) * oil["ConversionFactor"]
+    mj_per_litre = oil["density_kgpl"] * oil["ncv_mjpkg"]
+    if not (np.isfinite(mj_per_litre) & mj_per_litre.gt(0)).all():
+        raise ValueError("Expected positive fuel energy content")
+    oil["Cost"] = oil["Value"] * (1000 / mj_per_litre)
     oil["TechName"] = "IMP" + oil["Fuel_TIMES"]
     oil["Comm-Out"] = oil["Fuel_TIMES"]
     columns = ["TechName", "Comm-Out", "Year", "Cost"]

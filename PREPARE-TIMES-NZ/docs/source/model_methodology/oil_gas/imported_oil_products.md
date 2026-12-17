@@ -2,15 +2,19 @@
 
 We assume that we will continue to be able to import oil products as required. This includes petrol, diesel, aviation fuel, and fuel oil. We assume no limitations on the potential import quantities, and that prices are in line with global oil price outlooks. We assume other price components of oil products, including refining margins and transport costs, remain the same across the projection period. We hold the exchange rate constant at 1.68 NZD per USD.
 
+Stage 1 reads only the **Retail price composition** tab of MBIE's Energy Prices workbook (`data_raw/external_data/mbie/energy-prices.xlsx`, September 2026 release). It takes **import cost plus freight and insurance** for regular petrol and automotive diesel, excluding taxes, ETS and the gross importer's margin. It rebases quarterly prices to average 2023 NZD using the workbook's NZ CPI scalar, then takes an unweighted mean of the four quarters. Incomplete years such as 2026 are excluded.
+
 Stage 3 combines all published World Energy Outlook crude price points into `oil_and_gas/oil_price_projections.csv`, retaining the source, scenario and observation year. It rebases prices to 2023 USD using the annual US GDP implicit price deflator from `data_raw/external_data/fred/usd_deflators.csv`: each price is multiplied by the 2023 index divided by the index for its published `PriceBaseYear`. The original prices and dollar bases remain in the raw extracts.
 
-Stage 4 adds the configured landed-cost margins and converts to NZD/GJ using each fuel's properties. The primary supply workbook (`VT_TIMESNZ_PRI.xlsx`) contains the fixed oil product import costs for 2023-2025 and the 2023 LPG import cost. The `[historical]` table in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml` selects a WEO edition for each observation year: 2023 from WEO 2024, 2024 from WEO 2025, and 2025 from WEO 2026. To extend the history, add a `weo_*_crude.csv` extract under `data_raw/external_data/iea/` and an observation-year entry matching its `Source` exactly. Add a USD deflator value if the published dollar year is not yet covered.
+Stage 4 writes historical import costs from 2023 onward to `VT_TIMESNZ_PRI.xlsx` in NZD/GJ. Petrol and diesel use MBIE's full-year landed costs directly. Aviation fuel and fuel oil continue to use WEO crude with their existing fixed uplifts. The `[historical]` table in `data_raw/coded_assumptions/oil_and_gas/oil_price_assumptions.toml` selects a WEO edition for each observation year: 2023 from WEO 2024, 2024 from WEO 2025, and 2025 from WEO 2026. To extend the WEO history, add a `weo_*_crude.csv` extract under `data_raw/external_data/iea/` and an observation-year entry matching its `Source` exactly. Add a USD deflator value if the published dollar year is not yet covered.
 
-The same TOML selects future oil price paths, currently STEPS, NZE and ARC from WEO 2026. `user_config/scenarios/OilPrices.toml` exports the STEPS and NZE CSVs to separate `SuppXLS/Scen_OilPrice_*` workbooks. Each workbook contains only the published forecast points for its path, all after the last historical year. Use one oil price workbook per case. TIMES interpolates between the last historical and first forecast points; Stage 4 does not fill the gap.
+For petrol and diesel forecasts, Stage 4 finds the latest year shared by full-year MBIE costs for both fuels and configured historical WEO crude. It converts the MBIE costs from 2023 NZD/L to 2023 USD/bbl using the model exchange rate, then subtracts the matching crude price. That uplift stays fixed across forecast years and scenarios. It is the landed-price difference from the WEO crude benchmark, not a directly measured refining margin.
+
+The same TOML selects STEPS, NZE and ARC from WEO 2026, exported by `user_config/scenarios/OilPrices.toml` to separate `SuppXLS/Scen_OilPrice_*` workbooks. Use one oil price workbook per case. TIMES interpolates between the last historical and first forecast points; Stage 4 does not fill the gap.
 
 LPG import prices stay independent of crude. The future LPG cost points are shared across oil price scenarios in `SuppXLS/Scen_Base_Constraints.xlsx`.
 
-For comparison, the 2023 historical price and the WEO 2024 STEPS example[^weo] are:
+For comparison, this legacy WEO 2024 STEPS example[^weo] shows the old fixed-uplift approach. These are not the current model inputs:
 
 ```{csv-table}
 :name: tab_imported_fuel_assumptions
