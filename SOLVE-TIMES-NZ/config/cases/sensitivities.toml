@@ -2,3 +2,10 @@
 extends = "steady"
 remove_files = ["SuppXLS/Scen_OilPrice_STEPS.xlsx"]
 add_files = ["SuppXLS/Scen_OilPrice_NZE.xlsx"]
+
+
+[cases.steady-arc-oil]
+extends = "steady"
+remove_files = ["SuppXLS/Scen_OilPrice_STEPS.xlsx"]
+add_files = ["SuppXLS/Scen_OilPrice_ARC.xlsx"]
+

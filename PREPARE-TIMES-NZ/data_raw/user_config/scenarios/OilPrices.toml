@@ -12,3 +12,10 @@ WorkBookName = "SuppXLS/Scen_OilPrice_NZE"
 SheetName = "OilPrices"
 TagName = "TFM_INS"
 DataLocation = "data_intermediate/stage_4_veda_format/scen_oil_prices/oil_price_NZE.csv"
+
+[OilPriceARC]
+Description = "Future oil product import costs using the selected NZE path"
+WorkBookName = "SuppXLS/Scen_OilPrice_ARC"
+SheetName = "OilPrices"
+TagName = "TFM_INS"
+DataLocation = "data_intermediate/stage_4_veda_format/scen_oil_prices/oil_price_NZE.csv"
