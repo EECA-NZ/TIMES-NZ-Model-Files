@@ -17,6 +17,7 @@ CASES = {
     "NZE": "steady-cheap-oil",
     "ARC": "steady-arc-oil",
 }
+LINE_STYLES = {"Historical": "k-", "STEPS": "-", "NZE": "--", "ARC": "-.", "CPS": ":"}
 EV_FLEETS = ("Light Passenger Vehicle", "Heavy Truck")
 
 
@@ -46,7 +47,7 @@ def latest_runs(solves):
 
 
 def load_crude_prices():
-    """Read the historical points and forecast paths selected by PREP."""
+    """Read the PREP price paths and add WEO 2026 CPS for comparison only."""
     data = pd.read_csv(
         PREP
         / "data_intermediate/stage_3_scenario_data/oil_and_gas/oil_price_projections.csv"
@@ -62,14 +63,20 @@ def load_crude_prices():
         ("Historical", source, int(year))
         for year, source in assumptions["historical"].items()
     ]
-    historical = prices.loc[historical_keys].droplevel(["Scenario", "Source"])
+    historical = (
+        prices.loc[historical_keys].droplevel(["Scenario", "Source"]).sort_index()
+    )
     series = {}
-    for label in CASES:
-        selection = assumptions["scenarios"][label]
+    selections = {label: assumptions["scenarios"][label] for label in CASES}
+    selections["CPS"] = {"scenario": "CPS", "source": "IEA World Energy Outlook 2026"}
+    for label, selection in selections.items():
         future = prices.xs(
             (selection["scenario"], selection["source"]), level=["Scenario", "Source"]
         )
-        series[label] = pd.concat([historical, future], verify_integrity=True)
+        series[label] = pd.concat([historical, future], verify_integrity=True).drop(
+            historical.index[:-1]
+        )
+    series["Historical"] = historical
     return pd.DataFrame(series).sort_index()
 
 
@@ -117,9 +124,9 @@ def bev_share(fleet):
 
 def plot_series(ax, data, title, unit):
     """Plot all cases with consistent scenario styling."""
-    for label, style in zip(CASES, ["-", "--", "-."], strict=True):
+    for label in data:
         points = data[label].dropna()
-        ax.plot(points.index, points, style, marker=".", label=label)
+        ax.plot(points.index, points, LINE_STYLES[label], marker=".", label=label)
     ax.set(title=title, xlabel="Year", ylabel=unit)
     ax.xaxis.get_major_locator().set_params(integer=True)
     ax.grid(axis="y", alpha=0.25)
@@ -127,11 +134,12 @@ def plot_series(ax, data, title, unit):
 
 
 def save_chart(data, filename, title, unit):
-    """Write a standalone SVG."""
+    """Write a standalone SVG and return its figure."""
     figure = Figure(figsize=(8, 4), layout="constrained")
     FigureCanvasSVG(figure)
     plot_series(figure.add_subplot(), data, title, unit)
     figure.savefig(BUILD / filename)
+    return figure
 
 
 def save_ev_chart(runs):
@@ -165,7 +173,10 @@ def main():
         runs, "demand/total_demand_by_fuel.csv", "PJ", fuel="Oil products"
     )
     BUILD.mkdir(parents=True, exist_ok=True)
-    save_chart(crude, "crude_prices.svg", "Input crude oil prices", "2023 USD/bbl")
+    crude_chart = save_chart(
+        crude, "crude_prices.svg", "Input crude oil prices", "2023 USD/bbl"
+    )
+    crude_chart.savefig(BUILD / "crude_prices.png", dpi=200)
     save_chart(emissions, "emissions.svg", "Total modelled emissions", "Mt CO2e")
     save_chart(demand, "oil_demand.svg", "Total oil product demand", "PJ")
     save_ev_chart(runs)

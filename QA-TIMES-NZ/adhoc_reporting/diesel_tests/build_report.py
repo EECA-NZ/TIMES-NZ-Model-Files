@@ -14,7 +14,8 @@ def main():
         (
             "crude_prices.svg",
             "Input crude oil prices",
-            "",
+            "WEO 2026 CPS (Current Policies Scenario) is shown for price comparison only. "
+            "No CPS run is included in the results below.",
         ),
         (
             "emissions.svg",
