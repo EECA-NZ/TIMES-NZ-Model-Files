@@ -1,0 +1,4 @@
+[cases.steady-cheap-oil]
+extends = "steady"
+remove_files = ["SuppXLS/Scen_OilPrice_STEPS.xlsx"]
+add_files = ["SuppXLS/Scen_OilPrice_NZE.xlsx"]
