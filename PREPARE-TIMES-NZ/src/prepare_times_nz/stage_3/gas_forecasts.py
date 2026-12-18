@@ -243,7 +243,7 @@ def main():
     df = pd.concat([df, df_new_fields])
     df = update_maui(df)
     # save
-    df.to_csv(OUTPUT_LOCATION / "oil_and_gas_projections.csv", index=False)
+    df.to_csv(OUTPUT_LOCATION / "domestic_gas_projections.csv", index=False)
 
 
 if __name__ == "__main__":

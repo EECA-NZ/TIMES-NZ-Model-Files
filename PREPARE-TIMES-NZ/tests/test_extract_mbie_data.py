@@ -13,8 +13,48 @@ from prepare_times_nz.stage_1.mbie import (
     tidy_energy_balance,
     tidy_gas_balance_category,
     tidy_generation_capacity,
+    tidy_landed_fuel_costs,
     tidy_production_profile,
 )
+
+
+def test_landed_fuel_costs_rebase_quarters_and_exclude_partial_year():
+    dates = pd.date_range("2023-03-01", periods=9, freq="3MS")
+    raw = pd.DataFrame(index=range(39), columns=range(10), dtype=object)
+    rows = {
+        8: ["NZ cents per litre (c/l)"],
+        9: ["Quarter", *dates],
+        10: ["Nominal"],
+        11: ["Regular Petrol1"],
+        12: [
+            "Import cost plus freight and insurance2",
+            100,
+            200,
+            100,
+            100,
+            150,
+            150,
+            150,
+            150,
+            999,
+        ],
+        17: ["Automotive Diesel"],
+        18: ["Import cost plus freight and insurance2", *([100] * 9)],
+        38: ["Consumers Price Index inflation scalar", 1, 2, 1, 1, 2, 2, 2, 2, 2],
+    }
+    for row, values in rows.items():
+        raw.iloc[row, : len(values)] = values
+
+    annual = tidy_landed_fuel_costs(raw)
+    assert annual.set_index(["Fuel", "Year"])["Value"].to_dict() == {
+        ("Petrol", 2023): 1.25,
+        ("Petrol", 2024): 0.9375,
+        ("Diesel", 2023): 1.09375,
+        ("Diesel", 2024): 0.625,
+    }
+    raw.iloc[9, 2] = raw.iloc[9, 1]
+    with pytest.raises(ValueError, match="unique calendar quarters"):
+        tidy_landed_fuel_costs(raw)
 
 
 def test_select_gas_balance_category_uses_label_not_row_position():

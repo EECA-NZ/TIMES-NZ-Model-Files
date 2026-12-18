@@ -12,7 +12,7 @@ configuration is held separately in `SOLVE-TIMES-NZ`:
 ```text
 SOLVE-TIMES-NZ/
   config/input-groups.toml  # reusable workbook selections
-  cases/                    # case manifests
+  config/cases/             # named case definitions (all *.toml files)
   build/                    # generated, unversioned DD cases
 ```
 
@@ -23,12 +23,12 @@ The current implementation has four Linux-side commands. Run them from
 
 ### Resolve a case
 
-`resolve` is a dry run. It reads a case manifest, expands its groups and
+`resolve` is a dry run. It looks up a case by name, expands its groups and
 patterns, validates the selection, and prints the final workbook paths. It
 does not create or modify a case directory.
 
 ```bash
-uv run solve-times-nz resolve cases/steady.toml
+uv run solve-times-nz resolve steady
 ```
 
 Use `resolve` whenever a group or case changes. Keep its output with review
@@ -42,7 +42,7 @@ workbook supplies a different value, so you can see where workbook order
 matters.
 
 ```bash
-uv run solve-times-nz identify-conflicts cases/steady.toml
+uv run solve-times-nz identify-conflicts steady
 ```
 
 Run it after changing the workbook selection or ordering. See the
@@ -55,7 +55,7 @@ limitations.
 compatibility wrapper, and writes a generated DD case directory.
 
 ```bash
-uv run solve-times-nz build cases/steady.toml
+uv run solve-times-nz build steady
 ```
 
 `build` replaces the requested generated output directory. A successful build
@@ -125,13 +125,15 @@ prepared files.
 - A group with no files and no included groups is not useful: it contributes
   nothing to a case and makes later review misleading.
 
-## Case manifests
+## Case definitions
 
-A file in `cases/` defines one reproducible case. It gives the case a name,
-selects groups, and records converter and TIMES options.
+All `*.toml` files directly in `config/cases/` are read as one catalogue.
+Each file can define multiple cases. Filenames are for organisation only:
+`[cases.<name>]` sets the case name, which must be unique across the catalogue.
+The table selects groups and records converter and TIMES options.
 
 ```toml
-name = "steady"
+[cases.steady]
 groups = [
     "base",
     "newtech_steady",
@@ -139,16 +141,9 @@ groups = [
     "scenarios_steady",
 ]
 
-[solve]
-executor = "windows_times_v483"
-
-[xl2times]
-regions = ["NI", "SI"]
-include_dummy_imports = false
-
-[times]
-solver = "cplex"
-reslim = 50000
+solve = { executor = "windows_times_v483" }
+xl2times = { regions = ["NI", "SI"], include_dummy_imports = false }
+times = { solver = "cplex", reslim = 50000 }
 ```
 
 The canonical Steady and Shift cases list their component groups explicitly.
@@ -159,20 +154,21 @@ group when that is clearer.
 The `executor` is user-defined; see [TIMES and GAMS setup](times-gams-setup.md)
 for its local configuration.
 
-The current builder reads `name`, `groups`, the inheritance and file override
-fields below, `[solve].executor`, `[times].solver`, and `[times].reslim`.
-The committed case files also contain an `[xl2times]` table. Its fields are
+The current builder reads `groups`, the inheritance and file override
+fields below, `solve.executor`, `times.solver`, and `times.reslim`.
+The baseline cases also contain an `xl2times` table. Its fields are
 currently retained as case metadata only: they do not alter the converter
 command. Do not assume that adding a value to this table changes a build until
 that option is implemented and documented.
 
 ### Experiments and overrides
 
-Cases may inherit another manifest and deliberately alter its groups:
+Cases may inherit another case by name, including one in a different file.
+Missing parents and inheritance cycles are errors.
 
 ```toml
-name = "steady-no-flex"
-extends = "steady.toml"
+[cases.steady-no-flex]
+extends = "steady"
 remove_groups = ["demand_flex_steady"]
 ```
 
@@ -180,12 +176,17 @@ For a genuinely one-off workbook, use `add_files`; it is appended after the
 selected groups and supports the same patterns as `files`.
 
 ```toml
+[cases.steady-extra-transmission]
+extends = "steady"
 add_files = ["SuppXLS/Scen_TransmissionSensitivity.xlsx"]
 ```
 
 `remove_files` takes exact paths relative to the prepared-workbook root. Use
 it sparingly: a named group substitution communicates model intent more
 clearly and remains correct if that component gains another workbook.
+
+For local experiments, you can keep your own TOML file in `config/cases/`.
+If you want Git to ignore it locally, add its path to `.git/info/exclude`.
 
 ## Ordering and reproducibility
 

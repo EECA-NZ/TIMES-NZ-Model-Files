@@ -13,6 +13,7 @@ from prepare_times_nz.stage_1.mbie import (
     tidy_gas_balance_category,
     tidy_generation_by_fuel,
     tidy_generation_capacity,
+    tidy_landed_fuel_costs,
     tidy_production_profile,
 )
 from prepare_times_nz.utilities.data_in_out import _save_data
@@ -132,6 +133,17 @@ def extract_gas() -> None:
     save_mbie_data(gas_non_energy, "mbie_gas_non_energy.csv")
 
 
+def extract_landed_fuel_costs() -> None:
+    """Extract full-year petrol and diesel import costs from the price composition tab."""
+    workbook = INPUT_DIR / "energy-prices.xlsx"
+    sheet = "Retail price composition"
+    quarterly = pd.read_excel(workbook, sheet_name=sheet, header=None)
+    annual = tidy_landed_fuel_costs(quarterly)
+    save_mbie_data(
+        annual.assign(Source=f"MBIE {workbook.name}: {sheet}"), "landed_fuel_costs.csv"
+    )
+
+
 def extract_reserves() -> None:
     """Extract petroleum production profiles and contingent reserves."""
     logger.info("Loading petroleum reserves …")
@@ -165,6 +177,7 @@ def main() -> None:
     extract_electricity()
     extract_edgs()
     extract_gas()
+    extract_landed_fuel_costs()
     extract_reserves()
 
 

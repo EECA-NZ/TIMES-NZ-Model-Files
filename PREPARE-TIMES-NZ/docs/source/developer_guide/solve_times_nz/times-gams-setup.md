@@ -85,7 +85,7 @@ writable both through the WSL mount and by the GAMS process.
 Build the case first, then solve it with the configured executor:
 
 ```bash
-uv run solve-times-nz build cases/steady.toml
+uv run solve-times-nz build steady
 uv run solve-times-nz solve steady
 ```
 

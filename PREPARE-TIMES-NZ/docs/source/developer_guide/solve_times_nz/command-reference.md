@@ -8,27 +8,27 @@ workspace command so that the installed tools and locked dependencies are used.
 ### Resolve
 
 ```bash
-uv run solve-times-nz resolve cases/steady.toml
+uv run solve-times-nz resolve steady
 ```
 
-`resolve` reads a case manifest and prints the final, precedence-ordered list
+`resolve` looks up a case by name and prints the final, precedence-ordered list
 of selected workbooks. It does not create files. Use it after any change to a
 case or workbook group.
 
 | Argument or option | Meaning |
 | --- | --- |
-| `case` | Required path to the TOML case manifest. |
+| `case` | Required case name from `config/cases/`, such as `steady`. |
 | `--input-root PATH` | Prepared-workbook root. Defaults to `PREPARE-TIMES-NZ/output` in the repository. |
 | `--groups PATH` | Alternative `input-groups.toml`; useful for a controlled experiment. |
 
-Resolution fails when the input root does not exist, a group is unknown or
-cyclic, a file pattern matches nothing, a selected file is not an Excel
-workbook.
+Resolution fails for unknown or duplicate case names, invalid case inheritance,
+a missing input root, an unknown or cyclic group, a file pattern with no
+matches, or a selected file that is not an Excel workbook.
 
 ### Build
 
 ```bash
-uv run solve-times-nz build cases/steady.toml
+uv run solve-times-nz build steady
 ```
 
 `build` has the same case-selection options as `resolve`, then runs the
@@ -37,7 +37,7 @@ output directory; do not point `--output` at hand-maintained files.
 
 | Argument or option | Meaning |
 | --- | --- |
-| `case` | Required path to the TOML case manifest. |
+| `case` | Required case name, as for `resolve`. |
 | `--input-root`, `--groups` | Same meaning as for `resolve`. |
 | `--output PATH` | Override the generated case directory. The default is `build/cases/<case>-v<workspace-version>`. |
 
@@ -48,7 +48,7 @@ export work; rebuild normally before solving it.
 ### Identify precedence-sensitive conflicts
 
 ```bash
-uv run solve-times-nz identify-conflicts cases/steady.toml
+uv run solve-times-nz identify-conflicts steady
 ```
 
 `identify-conflicts` resolves the case and runs the xl2times transformations
@@ -121,7 +121,7 @@ SOLVE-TIMES-NZ/build/cases/<case>-v<workspace-version>/
   merged_tables.txt     # xl2times diagnostic output, when produced
 ```
 
-The manifest is the handover record for a build. It records the case manifest,
+The manifest is the handover record for a build. It records the case name and source TOML,
 ordered source-workbook paths and SHA-256 hashes, converter command and
 version, Python version, selected executor, solver settings, and hashes of the
 run and CPLEX-option templates. It does not record a repository Git revision;

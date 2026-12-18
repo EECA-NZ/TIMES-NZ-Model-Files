@@ -1,0 +1,8 @@
+Year,Scenario,Price,Unit,PriceBaseYear,Source,SourceTable,SourcePage
+2024,Historical,79,USD/bbl,2024,IEA World Energy Outlook 2025,2.3,109
+2035,CPS,89,USD/bbl,2024,IEA World Energy Outlook 2025,2.3,109
+2050,CPS,106,USD/bbl,2024,IEA World Energy Outlook 2025,2.3,109
+2035,STEPS,80,USD/bbl,2024,IEA World Energy Outlook 2025,2.3,109
+2050,STEPS,76,USD/bbl,2024,IEA World Energy Outlook 2025,2.3,109
+2035,NZE,33,USD/bbl,2024,IEA World Energy Outlook 2025,2.3,109
+2050,NZE,25,USD/bbl,2024,IEA World Energy Outlook 2025,2.3,109

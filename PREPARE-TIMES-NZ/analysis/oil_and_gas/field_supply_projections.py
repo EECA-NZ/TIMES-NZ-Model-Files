@@ -20,7 +20,7 @@ OUTPUT_LOCATION.mkdir(parents=True, exist_ok=True)
 
 # input data
 OG_DATA = STAGE_3_DATA / "oil_and_gas"
-INPUT_DATA = OG_DATA / "oil_and_gas_projections.csv"
+INPUT_DATA = OG_DATA / "domestic_gas_projections.csv"
 END_YEAR = 2050
 
 

@@ -14,12 +14,17 @@ import solve_times_nz.cli as cli
 def test_build_defaults_to_case_name_under_build_root(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Build output follows the case manifest name, not its filename."""
+    """Build resolves by case name and uses it for the output directory."""
     built: list[Path] = []
     case = SimpleNamespace(name="steady")
-    monkeypatch.setattr(cli, "resolve_case", lambda *_args: case)
+
+    def resolve(name, *_args):
+        assert name == "steady"
+        return case
+
+    monkeypatch.setattr(cli, "resolve_case", resolve)
     monkeypatch.setattr(cli, "build_case", lambda _case, output: built.append(output))
-    monkeypatch.setattr(sys, "argv", ["solve-times-nz", "build", "cases/steady.toml"])
+    monkeypatch.setattr(sys, "argv", ["solve-times-nz", "build", "steady"])
 
     cli.main()
 
@@ -38,7 +43,7 @@ def test_build_accepts_an_explicit_output_override(
     monkeypatch.setattr(
         sys,
         "argv",
-        ["solve-times-nz", "build", "cases/steady.toml", "--output", str(output)],
+        ["solve-times-nz", "build", "steady", "--output", str(output)],
     )
 
     cli.main()

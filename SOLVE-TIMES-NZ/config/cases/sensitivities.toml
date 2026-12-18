@@ -1,0 +1,15 @@
+# Steady oil sensitivities
+[cases.steady-low-oil-price]
+extends = "steady"
+remove_files = ["SuppXLS/Scen_OilPrice_STEPS.xlsx"]
+add_files = ["SuppXLS/Scen_OilPrice_NZE.xlsx"]
+
+[cases.steady-high-oil-price]
+extends = "steady"
+remove_files = ["SuppXLS/Scen_OilPrice_STEPS.xlsx"]
+add_files = ["SuppXLS/Scen_OilPrice_CPS.xlsx"]
+
+[cases.steady-oil-price-shock]
+extends = "steady"
+remove_files = ["SuppXLS/Scen_OilPrice_STEPS.xlsx"]
+add_files = ["SuppXLS/Scen_OilPrice_SHOCK.xlsx"]

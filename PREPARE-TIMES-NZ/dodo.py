@@ -49,6 +49,7 @@ from prepare_times_nz.utilities.filepaths import (
     CONCORDANCES,
     DATA_INTERMEDIATE,
     DATA_RAW,
+    EXTERNAL_DATA,
     OUTPUT_LOCATION,
     PREP_LOCATION,
     STAGE_0_SCRIPTS,
@@ -171,7 +172,8 @@ STAGE_1_INPUTS: dict[str, list[Path]] = {
     "extract_ea_data": _files_in_path(DATA_RAW / "external_data/electricity_authority"),
     "extract_eeud": _files_in_path(DATA_RAW / "eeca_data/eeud"),
     "extract_gic_data": _files_in_path(DATA_RAW / "external_data/gic"),
-    "extract_mbie_data": _files_in_path(DATA_RAW / "external_data/mbie"),
+    "extract_mbie_data": _files_in_path(DATA_RAW / "external_data/mbie")
+    + [PREP_LOCATION / "src/prepare_times_nz/stage_1/mbie.py"],
     "extract_nrel_data": _files_in_path(DATA_RAW / "external_data/nrel"),
     "extract_snz_data": _files_in_path(DATA_RAW / "external_data/statsnz"),
     # Transport inputs
@@ -211,6 +213,7 @@ STAGE_1: dict[str, list[str]] = {
         "mbie/mbie_ele_only_generation.csv",
         "mbie/mbie_generation_capacity.csv",
         "mbie/mbie_gas_non_energy.csv",
+        "mbie/landed_fuel_costs.csv",
         "mbie/natural_gas_forecasts.csv",
         "mbie/lpg_forecasts.csv",
         "mbie/oil_forecasts.csv",
@@ -265,7 +268,8 @@ STAGE_2: dict[str, list[str]] = {
 # Stage-3: scenario and subres files
 STAGE_3: dict[str, list[str]] = {
     "demand_projections": ["demand_projections/industrial_demand_index.csv"],
-    "supply_projections": ["oil_and_gas/oil_and_gas_projections.csv"],
+    "supply_projections": ["oil_and_gas/domestic_gas_projections.csv"],
+    "oil_price_projections": ["oil_and_gas/oil_price_projections.csv"],
     "electricity/solar_prepare_epw": ["electricity/solar_af/prepared_epw/.prepared"],
     "electricity/solar_run_hourly_profiles": [
         "electricity/solar_af/hourly/all_scenarios_hourly_long.csv"
@@ -287,6 +291,12 @@ STAGE_3: dict[str, list[str]] = {
 }
 
 STAGE_3_INPUTS: dict[str, list[Path]] = {
+    "oil_price_projections": _files_in_path(EXTERNAL_DATA / "iea", "weo_*_crude.csv")
+    + [
+        EXTERNAL_DATA / "fred/usd_deflators.csv",
+        PREP_LOCATION / "src/prepare_times_nz/stage_3/oil_price_projections.py",
+        PREP_LOCATION / "src/prepare_times_nz/utilities/deflator.py",
+    ],
     "electricity/solar_prepare_epw": _files_in_path(DATA_RAW / "external_data/niwa"),
 }
 
@@ -308,6 +318,8 @@ DOC_TABLE_OUTPUTS = [
 # Stage-4 scripts that also read stage-1 files directly
 STAGE_4_DEPS: dict[str, list[str]] = {
     "create_baseyear_elc_files": ["mbie/electricity_demand_totals.csv"],
+    "create_baseyear_pri_files": ["mbie/landed_fuel_costs.csv"],
+    "create_scenario_oil_prices": ["mbie/landed_fuel_costs.csv"],
 }
 
 # Stage-4: VEDA-format CSVs. Sentinel target(s) per script
@@ -318,7 +330,10 @@ STAGE_4: dict[str, list[str]] = {
         "base_year_elc/statistical_difference_parameters.csv",
     ],
     "create_baseyear_demand_files": ["base_year_ind/industry_baseyear_details.csv"],
-    "create_baseyear_pri_files": ["base_year_pri/deliverability_forecasts_2p.csv"],
+    "create_baseyear_pri_files": [
+        "base_year_pri/deliverability_forecasts_2p.csv",
+        "base_year_pri/imported_fuel_costs.csv",
+    ],
     # new techs (subres files)
     "create_newtechs_tra_files": ["subres_tra/future_transport_processes.csv"],
     "create_newtechs_elc_files": ["subres_elc/genstack/Steady_process.csv"],
@@ -330,6 +345,13 @@ STAGE_4: dict[str, list[str]] = {
     "create_common_constraints": ["sys_settings/banned_techs.csv"],
     # scenario files
     "create_standard_scenarios": ["scen_carbon_prices/carbon_price_steady.csv"],
+    "create_scenario_oil_prices": [
+        "scen_oil_prices/lpg_import_costs.csv",
+        "scen_oil_prices/oil_price_STEPS.csv",
+        "scen_oil_prices/oil_price_NZE.csv",
+        "scen_oil_prices/oil_price_ARC.csv",
+        "scen_oil_prices/oil_price_SHOCK.csv",
+    ],
     "create_dem_proj_files": ["scen_demand/driver_allocations.csv"],
     "create_load_curves": [
         "scen_com_fr/com_fr_industry.csv",
@@ -346,6 +368,10 @@ STAGE_5: dict[str, list[str]] = {
         "SysSettings.xlsx",
         "VT_TIMESNZ_ELC.xlsx",
         "VT_TIMESNZ_TRA.xlsx",
+        "SuppXLS/Scen_OilPrice_STEPS.xlsx",
+        "SuppXLS/Scen_OilPrice_NZE.xlsx",
+        "SuppXLS/Scen_OilPrice_ARC.xlsx",
+        "SuppXLS/Scen_OilPrice_SHOCK.xlsx",
     ],
 }
 
@@ -493,7 +519,7 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
     """Stage-4: assemble VEDA-ready CSV bundles."""
     for stem, rel_outs in STAGE_4.items():
         script = STAGE_4_SCRIPTS / f"{stem}.py"
-        charging_inputs = (
+        source_inputs = (
             [PREP_LOCATION / "src/prepare_times_nz/stage_4/transport_charging.py"]
             if stem
             in {
@@ -504,8 +530,12 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
             else []
         )
         if stem == "create_baseyear_demand_files":
-            charging_inputs.append(
+            source_inputs.append(
                 PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/transport.py"
+            )
+        if stem in {"create_baseyear_pri_files", "create_scenario_oil_prices"}:
+            source_inputs.append(
+                PREP_LOCATION / "src/prepare_times_nz/stage_4/baseyear/oil_and_gas.py"
             )
         stage_1_deps = [
             _intermediate_out(p, S1_DIR) for p in STAGE_4_DEPS.get(stem, [])
@@ -514,7 +544,7 @@ def task_stage_4_veda_csvs() -> Iterator[dict]:
             "name": stem,
             "actions": [_run(str(script))],
             "file_dep": [script]
-            + charging_inputs
+            + source_inputs
             + stage_1_deps
             + _files_in_stage(S3_DIR)
             + _files_in_stage(S2_DIR)

@@ -4,6 +4,12 @@
 
 WorkBookName = "SuppXLS/Scen_Base_Constraints"
 
+[LPGImportPrices]
+Description = "Future direct LPG import costs, shared across oil price scenarios"
+SheetName = "LPGPrices"
+TagName = "TFM_INS"
+DataLocation = "data_intermediate/stage_4_veda_format/scen_oil_prices/lpg_import_costs.csv"
+
 [VehicleUtilisationConstraints]
 Description = "Defines the utilisation of each group is at 33% stock."
 SheetName = "VehicleUtilisation"
