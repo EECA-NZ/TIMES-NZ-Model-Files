@@ -119,7 +119,7 @@ Parameter,Steady,Shift
 Carbon price,Reaches $52/tonne by 2035 then stabilises[^mfe_erp2_detail],"Reaches $260/tonne by 2050, matching the Climate Change Commission’s updated demonstration path[^ccc_demopath]."
 Consenting environment for electricity generation projects,"Some community resistance to new generation. The electricity generation pipeline is slightly constrained, using the EDGS Reference scenario[^genstack].","No community resistance to new generation. More plants made available to the pipeline, using the additional plants from the EDGS Innovation scenario[^genstack]."
 Travel mode shifting,Standard VKT demand projections (using MoT projections),Passenger VKT per capita decreases by 1% annually. This leads to roughly flat passenger VKT demand over time. 
-Residential demand flexibility uptake, "Some uptake of demand flex technologies, such as heat pump and hot water controllers.", Greater  uptake rate of demand flex technologies.
+Residential demand flexibility uptake[^times_demand_flex], "Some uptake of demand flex technologies, such as heat pump and hot water controllers.", Greater  uptake rate of demand flex technologies.
 Low Emission Heavy Vehicle Fund,Ends in 2028,Continues to 2032
 Discount rate: Public sector[^tsy_discount],8%,2%
 Discount rate: Businesses[^firm_discount],10%,"8% default rate and 5% for green investments. This reflects a longer-term view being taken across the economy, and a focus of global finance on green investments."
@@ -132,7 +132,7 @@ Discount rate: Households[^hh_discount],As per businesses.,As per businesses.
 [^genstack]: EDGS 2024 generation stacks available at: [Electricity Demand and Generation Scenarios (EDGS)](https://www.mbie.govt.nz/building-and-energy/energy-and-natural-resources/energy-statistics-and-modelling/energy-modelling/electricity-demand-and-generation-scenarios)
 [^ccc_demopath]: Climate Change Commission | [Updated demonstration path and current policy reference settings (.xlsx)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.climatecommission.govt.nz%2Fassets%2FAdvice-to-govt-docs%2FERP2%2Fdraft-erp2%2Fsupporting-documents%2FERP2-supporting-spreadsheet-Updated-demonstration-path-and-CPR-2022.xlsx)
 
-[^times_demand_flex]: More information on demand flex treatment can be found at the [TIMES-NZ Residential Service Demand Flexibility documentation](https://times-nz-docs.readthedocs.io/en/latest/model_methodology/residential/demand_flex.html).
+[^times_demand_flex]: More information on demand flex treatment can be found at the [TIMES-NZ Residential Service Demand Flexibility documentation](../model_methodology/residential/demand_flex.md).
 
 
 [^tsy_discount]: The 8% and 2% rates are taken from Treasury’s [public sector discount rates](https://www.treasury.govt.nz/information-and-services/public-sector-leadership/guidance/reporting-financial/discount-rates). For ease of implementation in TIMES-NZ, these are applied to schools and hospitals only. This excludes defence (which sits within ‘other’), other smaller categories, and the public sector vehicle fleet.

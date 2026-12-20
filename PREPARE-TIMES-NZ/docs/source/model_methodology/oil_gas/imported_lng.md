@@ -34,9 +34,6 @@ We assume a fixed install date of 2027, which is the earliest possible date the 
 
 [^gas_strategies_small]: Gas Strategies small-scale LNG assumptions can be found at: <https://cms.clarus.co.nz/assets/Uploads/PDFs/LNG/Public-Release-NZ-LNG-Addendum-on-Small-Scale-LNG-1.pdf>
 
-
-[^lng_discount]: This discount rate of 8.4% was used by the Gas Strategies report and is based on the cost of capital faced by the port industry. This figure was used to estimate the capital component of the report’s quoted annualised costs.
-
 ## Assumptions summary
 
 ```{csv-table} LNG import option assumptions
