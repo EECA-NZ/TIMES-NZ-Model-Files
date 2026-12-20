@@ -16,7 +16,7 @@ workbooks in `PREPARE-TIMES-NZ/output`.
 
 ### Workflow 
 
-1. Set up a local Windows GAMS/TIMES *executor* once by creating `SOLVE-TIMES-NZ/config/solve.local.toml`. This is your personal machine's configuration, and is not tracked by git. See [Configure your executors](times-gams-setup.md#configure-your-executors) for more details.
+1. Set up a local Windows GAMS/TIMES *executor* once by creating `SOLVE-TIMES-NZ/config/solve.local.toml`. This is your personal machine's configuration, and is not tracked by git. See {ref}`configure-your-executors` for more details.
 2. From `SOLVE-TIMES-NZ`, build a versioned generated case from the prepared
    workbooks:
 
