@@ -1,4 +1,4 @@
-## Prerequisites
+# Prerequisites
 
 We recommend running the scripted data processing pipelines in a WSL Linux environment.
 

@@ -19,7 +19,7 @@ It's optional and sometimes convenient to activate the environment in your shell
 source .venv/bin/activate
 ```
 
-### uv and VSCode
+## uv and VSCode
 
 uv creates the shared environment at the repository root. Configure VSCode to
 use that interpreter if it is not detected automatically:
