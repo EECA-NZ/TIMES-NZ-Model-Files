@@ -65,13 +65,17 @@ Note that:
 
 ## Local testing 
 
-When in `PREPARE-TIMES-NZ/docs`, you can build a local version of the documentation site by running: 
+From anywhere in the workspace, build and serve a live preview with:
 
 ```
-sphinx-autobuild -E source build/html
+uv run --group docs prepare-times-nz build-local-docs
 ```
+Or, if your local environment is already synced and activated, then simply: 
 
-This command reads the files in `source` and builds the site in `build`. `build` is gitignored. It then serves the page locally at <http://127.0.0.1:8000>, and rebuilds the local site live as you edit your page's content. 
+```
+prepare-times-nz build-local-docs
+```
+This is equivalent to running `sphinx-autobuild -E source build/html` from within `PREPARE-TIMES-NZ/docs`, but can be run from anywhere and is easier to remember. The command builds the site in `PREPARE-TIMES-NZ/docs/build/html`, serves it at <http://127.0.0.1:8000>, and rebuilds as you edit.
 
 
 
