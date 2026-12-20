@@ -165,4 +165,4 @@ Policies” scenario.","As Steady, but future cost projections follow the “Pos
 [^scion_biomass]: IEA Bioenergy | [Residual biomass fuel projections for New Zealand; 2024](https://www.ieabioenergy.com/wp-content/uploads/2024/11/NZ-Woody-Biomass-Residues-and-Resources-2024.pdf). Peter Hall, Scion.
 [^gencost_csiro]: CSIRO | [GenCost 2024-25 - Consultation draft, pg. 67](https://www.csiro.au/-/media/Energy/GenCost/GenCost2024-25ConsultDraft_20241205.pdf)
 
-[^times_hydrogen]: More detail on TIMES hydrogen can be found at the [TIMES-NZ documentation for hydrogen](https://times-nz-docs.readthedocs.io/en/latest/model_methodology/hydrogen/index.html)
+[^times_hydrogen]: More detail on TIMES hydrogen can be found at the [TIMES-NZ documentation for hydrogen](../model_methodology/hydrogen/index.md)
