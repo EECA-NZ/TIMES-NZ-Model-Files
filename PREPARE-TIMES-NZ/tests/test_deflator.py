@@ -34,11 +34,35 @@ def test_deflate_data_uses_an_injected_price_index() -> None:
     assert result.to_dict("records") == [{"PriceBaseYear": 2023, "INVCOST": 50.0}]
 
 
+def test_us_gdp_deflator_rebases_usd_using_the_price_base_year():
+    index = pd.DataFrame({"Year": [2023, 2025], "GDP_Deflator": [100.0, 125.0]})
+    source = pd.DataFrame({"Year": [2050], "PriceBaseYear": [2025], "Price": [75.0]})
+
+    result = deflate_data(source, 2023, ["Price"], "us_gdp_deflator", index)
+
+    assert result.to_dict("records") == [
+        {"Year": 2050, "PriceBaseYear": 2023, "Price": 60.0}
+    ]
+
+
+def test_us_gdp_deflator_requires_the_exact_currency_year():
+    index = pd.DataFrame({"Year": [2023, 2025], "GDP_Deflator": [100.0, 125.0]})
+    with pytest.raises(ValueError, match="2026 and 2023"):
+        deflate_value(2026, 2023, 75.0, method="us_gdp_deflator", index_data=index)
+
+
 @pytest.mark.parametrize(
-    "method,index_column", [("cpi", "CPI_Index"), ("cgpi", "CGPI_Index")]
+    "method,index_column,suffix",
+    [
+        ("cpi", "CPI_Index", "nzd"),
+        ("cgpi", "CGPI_Index", "nzd"),
+        ("us_gdp_deflator", "GDP_Deflator", "usd"),
+    ],
 )
-def test_deflate_columns_rowwise_uses_each_columns_base_year(method, index_column):
-    """Both index methods preserve source columns and add deflated NZD columns."""
+def test_deflate_columns_rowwise_uses_each_columns_base_year(
+    method, index_column, suffix
+):
+    """Keep source columns and add rebased values in the original currency."""
     index_data = pd.DataFrame(
         {"Year": [2018, 2020, 2023], index_column: [100.0, 125.0, 150.0]}
     )
@@ -60,5 +84,5 @@ def test_deflate_columns_rowwise_uses_each_columns_base_year(method, index_colum
 
     assert result["purchase_cost"].tolist() == [40.0, 50.0]
     assert result["operation_cost"].tolist() == [10.0, 20.0]
-    assert result["purchase_cost_nzd"].tolist() == [60.0, 60.0]
-    assert result["operation_cost_nzd"].tolist() == [12.0, 30.0]
+    assert result[f"purchase_cost_{suffix}"].tolist() == [60.0, 60.0]
+    assert result[f"operation_cost_{suffix}"].tolist() == [12.0, 30.0]

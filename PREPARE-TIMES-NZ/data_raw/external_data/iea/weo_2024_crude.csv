@@ -1,0 +1,11 @@
+Year,Scenario,Price,Unit,PriceBaseYear,Source,SourceTable,SourcePage
+2023,Historical,82,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2030,STEPS,79,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2040,STEPS,77,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2050,STEPS,75,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2030,APS,72,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2040,APS,63,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2050,APS,58,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2030,NZE,42,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2040,NZE,30,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90
+2050,NZE,25,USD/bbl,2023,IEA World Energy Outlook 2024,2.3,90

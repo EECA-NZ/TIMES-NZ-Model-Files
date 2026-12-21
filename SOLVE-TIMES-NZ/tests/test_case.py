@@ -31,18 +31,18 @@ def _configuration(tmp_path: Path) -> tuple[Path, Path, Path]:
         groups,
         """[groups.base]\nfiles = [\"VT_Base.xlsx\"]\n\n[groups.steady]\nincludes = [\"base\"]\nfiles = [\"SuppXLS/Scen_Steady.xlsx\"]\n\n[groups.shift]\nincludes = [\"base\"]\nfiles = [\"SuppXLS/Scen_Shift.xlsx\"]\n""",
     )
-    manifest = tmp_path / "cases" / "steady.toml"
+    cases_dir = groups.parent / "cases"
     _write(
-        manifest,
-        'name = "steady"\ngroups = ["steady"]\n\n[solve]\nexecutor = "test"\n',
+        cases_dir / "baselines.toml",
+        '[cases.steady]\ngroups = ["steady"]\n\n[cases.steady.solve]\nexecutor = "test"\n',
     )
-    return input_root, groups, manifest
+    return input_root, groups, cases_dir
 
 
 def test_resolve_expands_composite_groups_in_order(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
+    input_root, groups, cases_dir = _configuration(tmp_path)
 
-    case = resolve_case(manifest, input_root, groups)
+    case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
 
     assert case.name == "steady"
     assert [path.name for path in case.files] == [
@@ -51,8 +51,72 @@ def test_resolve_expands_composite_groups_in_order(tmp_path: Path) -> None:
     ]
 
 
+def test_sensitivity_inherits_across_files_and_swaps_workbook(tmp_path: Path) -> None:
+    input_root, _, cases_dir = _configuration(tmp_path)
+    sensitivity_path = cases_dir / "sensitivities.toml"
+    _write(
+        sensitivity_path,
+        '[cases.sensitivity]\nextends = "steady"\n'
+        'remove_files = ["SuppXLS/Scen_Steady.xlsx"]\n'
+        'add_files = ["SuppXLS/Scen_Shift.xlsx"]\n',
+    )
+
+    case = resolve_case("sensitivity", input_root, cases_dir=cases_dir)
+
+    assert case.name == "sensitivity"
+    assert case.manifest_path == sensitivity_path
+    assert case.manifest["solve"] == {"executor": "test"}
+    assert [path.name for path in case.files] == ["VT_Base.xlsx", "Scen_Shift.xlsx"]
+
+
+def test_nested_sensitivity_keeps_inherited_workbook_overrides(tmp_path: Path) -> None:
+    input_root, _, cases_dir = _configuration(tmp_path)
+    _write(input_root / "SuppXLS/Scen_Extra.xlsx", "workbook")
+    _write(
+        cases_dir / "sensitivities.toml",
+        '[cases.sensitivity]\nextends = "steady"\n'
+        'remove_files = ["SuppXLS/Scen_Steady.xlsx"]\n'
+        'add_files = ["SuppXLS/Scen_Shift.xlsx"]\n\n'
+        '[cases.nested]\nextends = "sensitivity"\n'
+        'remove_files = ["VT_Base.xlsx"]\n'
+        'add_files = ["SuppXLS/Scen_Extra.xlsx"]\n',
+    )
+
+    case = resolve_case("nested", input_root, cases_dir=cases_dir)
+
+    assert [path.name for path in case.files] == ["Scen_Extra.xlsx", "Scen_Shift.xlsx"]
+
+
+def test_resolve_rejects_duplicate_case_across_files(tmp_path: Path) -> None:
+    input_root, _, cases_dir = _configuration(tmp_path)
+    _write(cases_dir / "other.toml", '[cases.steady]\ngroups = ["shift"]\n')
+
+    with pytest.raises(
+        CaseConfigurationError,
+        match=r"Duplicate case 'steady'.*baselines\.toml.*other\.toml",
+    ):
+        resolve_case("steady", input_root, cases_dir=cases_dir)
+
+
+@pytest.mark.parametrize(
+    ("parent", "error"),
+    [
+        ('"missing"', "extends unknown case 'missing'"),
+        ('"other"', "inheritance cycle: extra -> other -> extra"),
+        ("12", "extends must be a case name"),
+    ],
+)
+def test_resolve_validates_inheritance_across_catalogue(tmp_path, parent, error):
+    input_root, _, cases_dir = _configuration(tmp_path)
+    _write(cases_dir / "extra.toml", f"[cases.extra]\nextends = {parent}\n")
+    _write(cases_dir / "other.toml", '[cases.other]\nextends = "extra"\n')
+
+    with pytest.raises(CaseConfigurationError, match=error):
+        resolve_case("steady", input_root, cases_dir=cases_dir)
+
+
 def test_resolve_orders_by_workbook_type_then_filename(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
+    input_root, groups, cases_dir = _configuration(tmp_path)
     expected_order = [
         "vt_AGR.xlsx",
         "VT_PRI.xlsm",
@@ -70,34 +134,34 @@ def test_resolve_orders_by_workbook_type_then_filename(tmp_path: Path) -> None:
     _write(groups, f"[groups.steady]\nfiles = {json.dumps(expected_order[::-1])}\n")
 
     with pytest.warns(UserWarning, match="Unrecognised.xlsx"):
-        case = resolve_case(manifest, input_root, groups)
+        case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
     assert [
         path.relative_to(input_root).as_posix() for path in case.files
     ] == expected_order
 
 
 def test_resolve_rejects_empty_pattern(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
+    input_root, groups, cases_dir = _configuration(tmp_path)
     groups.write_text('[groups.steady]\nfiles = ["absent.xlsx"]\n', encoding="utf-8")
 
     with pytest.raises(CaseConfigurationError, match="matched no files"):
-        resolve_case(manifest, input_root, groups)
+        resolve_case("steady", input_root, groups, cases_dir=cases_dir)
 
 
 def test_resolve_rejects_group_cycle(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
+    input_root, groups, cases_dir = _configuration(tmp_path)
     groups.write_text(
         '[groups.steady]\nincludes = ["other"]\n\n[groups.other]\nincludes = ["steady"]\n',
         encoding="utf-8",
     )
 
     with pytest.raises(CaseConfigurationError, match="inclusion cycle"):
-        resolve_case(manifest, input_root, groups)
+        resolve_case("steady", input_root, groups, cases_dir=cases_dir)
 
 
 def test_build_runs_wrapper_and_writes_manifest(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    case = resolve_case(manifest, input_root, groups)
+    input_root, groups, cases_dir = _configuration(tmp_path)
+    case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
     output = tmp_path / "build" / "steady"
     commands: list[list[str]] = []
     working_directories: list[Path] = []
@@ -140,16 +204,16 @@ def test_build_runs_wrapper_and_writes_manifest(tmp_path: Path) -> None:
 
 
 def test_xl2times_options_come_from_manifest(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    case = resolve_case(manifest, input_root, groups)
+    input_root, groups, cases_dir = _configuration(tmp_path)
+    case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
     assert xl2times_options(case) == ("", False)
     case.manifest["xl2times"] = {"regions": ["NI", "SI"], "include_dummy_imports": True}
     assert xl2times_options(case) == ("NI,SI", True)
 
 
 def test_build_replaces_previous_generated_case(tmp_path: Path) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    case = resolve_case(manifest, input_root, groups)
+    input_root, groups, cases_dir = _configuration(tmp_path)
+    case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
     output = tmp_path / "build" / "steady"
 
     def fake_runner(_command, **_kwargs):
@@ -169,8 +233,8 @@ def test_build_replaces_previous_generated_case(tmp_path: Path) -> None:
 def test_solve_stages_case_and_invokes_windows_gams(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    case = resolve_case(manifest, input_root, groups)
+    input_root, groups, cases_dir = _configuration(tmp_path)
+    case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
     output = tmp_path / "build" / "steady"
 
     def fake_export(_command, **_kwargs):
@@ -277,8 +341,8 @@ def test_windows_path_rejects_unc_paths(
 def test_solve_reports_gdx2veda_failures_separately(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    case = resolve_case(manifest, input_root, groups)
+    input_root, groups, cases_dir = _configuration(tmp_path)
+    case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
     output = tmp_path / "build" / "steady"
 
     def fake_export(_command, **_kwargs):
@@ -333,8 +397,8 @@ def test_solve_reports_gdx2veda_failures_separately(
 def test_solve_diagnostic_exports_and_collects_matrix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    input_root, groups, manifest = _configuration(tmp_path)
-    case = resolve_case(manifest, input_root, groups)
+    input_root, groups, cases_dir = _configuration(tmp_path)
+    case = resolve_case("steady", input_root, groups, cases_dir=cases_dir)
     output = tmp_path / "build" / "steady"
 
     def fake_export(_command, **_kwargs):

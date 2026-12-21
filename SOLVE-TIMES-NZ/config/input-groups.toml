@@ -56,7 +56,9 @@ files = [
     # Battery genstack (fixed known build)
     "SuppXLS/Scen_ExistingBatteryInvestment.xlsx",
     "SuppXLS/Scen_WEM_WCM.xlsx",
-    "SuppXLS/Scen_LoadCurve.xlsx"
+    "SuppXLS/Scen_LoadCurve.xlsx",
+    # Regular oil price forecasts
+    "SuppXLS/Scen_OilPrice_STEPS.xlsx",
 ]
 
 # standard shift/steady scenario splits
@@ -81,7 +83,7 @@ files = [
     "SuppXLS/Scen_Carbon_Steady.xlsx",
     "SuppXLS/Scen_DiscountRates_Steady.xlsx",
     "SuppXLS/Scen_DistributedSolar_Steady.xlsx",
-    "SuppXLS/Scen_EAFDemand_Steady.xlsx",
+    "SuppXLS/Scen_EAFDemand_Steady.xlsx",    
 ]
 
 # If we're intending on swapping components for sensitivity testing, it's convenient to list them here

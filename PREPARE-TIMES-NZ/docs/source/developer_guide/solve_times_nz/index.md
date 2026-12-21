@@ -21,7 +21,7 @@ workbooks in `PREPARE-TIMES-NZ/output`.
    workbooks:
 
    ```bash
-   uv run solve-times-nz build cases/steady.toml
+   uv run solve-times-nz build steady
    ```
    This selects the workbooks defined by the case manifest and writes DD
 files to `build/cases/steady-v<workspace-version>`. 

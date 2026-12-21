@@ -1,7 +1,6 @@
 # define the bundle used by the app 
 
-# release = "v3.0.9-standard"
-release = "v3.0.9-transport_test"
+release = "v3.0.9-standard"
 
 [column_value_mappings.Region]
 NI = "North Island"

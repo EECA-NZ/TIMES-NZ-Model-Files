@@ -34,7 +34,7 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     for command in ("resolve", "build", "identify-conflicts"):
         subparser = commands.add_parser(command)
-        subparser.add_argument("case", type=Path, help="Path to the case TOML manifest")
+        subparser.add_argument("case", help="Case name defined in config/cases")
         subparser.add_argument("--input-root", type=Path, default=DEFAULT_INPUT_ROOT)
         subparser.add_argument(
             "--groups", type=Path, help="Override config/input-groups.toml"

@@ -1,0 +1,6 @@
+Year,Scenario,Price,Unit,PriceBaseYear,Note
+2026,SHOCK,100,USD/bbl,2025,Custom EECA Shock
+2027,SHOCK,120,USD/bbl,2025,Custom EECA Shock
+2028,SHOCK,120,USD/bbl,2025,Custom EECA Shock
+2035,SHOCK,75,USD/bbl,2025,Custom EECA Shock
+2050,SHOCK,70,USD/bbl,2025,Custom EECA Shock

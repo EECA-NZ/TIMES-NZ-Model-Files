@@ -129,7 +129,7 @@ DataLocation = "data_raw/coded_assumptions/oil_and_gas/oil_process_definitions.c
 
 [OilSupplyProcessParameters]
 
-Description = "Set base year activity and cost assumptions for oil product imports. Note extremely simple imports used directly"
+Description = "Set fixed historical oil product import costs and the 2023 LPG import cost. Future costs are set by scenario workbooks."
 SheetName = "Oil"
 TagName = "FI_T"
 DataLocation = "data_intermediate/stage_4_veda_format/base_year_pri/imported_fuel_costs.csv"

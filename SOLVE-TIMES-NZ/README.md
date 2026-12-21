@@ -7,11 +7,11 @@ source.
 Populate `config/input-groups.toml`. You can inspect a case before building it with `resolve`:
 
 ```bash
-uv run solve-times-nz resolve cases/steady.toml
+uv run solve-times-nz resolve steady
 ```
 Build a case with `build`:
 ```
-uv run solve-times-nz build cases/steady.toml
+uv run solve-times-nz build steady
 ```
 
 `build` writes to `build/cases/<case>-v<workspace-version>` by default and

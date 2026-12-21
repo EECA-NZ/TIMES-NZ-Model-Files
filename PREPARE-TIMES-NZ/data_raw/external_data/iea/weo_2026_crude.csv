@@ -1,0 +1,10 @@
+Year,Scenario,Price,Unit,PriceBaseYear,Source,SourceTable,SourcePage
+2025,Historical,68,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2035,CPS,85,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2050,CPS,106,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2035,STEPS,75,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2050,STEPS,70,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2035,ARC,72,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2050,ARC,62,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2035,NZE,34,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118
+2050,NZE,26,USD/bbl,2025,IEA World Energy Outlook 2026,2.2,118

@@ -17,6 +17,7 @@ from typing import Any, Callable
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 ROOT_PYPROJECT = REPOSITORY_ROOT / "pyproject.toml"
 DEFAULT_INPUT_ROOT = REPOSITORY_ROOT / "PREPARE-TIMES-NZ" / "output"
+DEFAULT_CASES_DIR = REPOSITORY_ROOT / "SOLVE-TIMES-NZ" / "config" / "cases"
 REQUIRED_DD_FILES = ("ts.dd", "milestonyr.dd", "output.dd")
 RUN_TEMPLATE = REPOSITORY_ROOT / "SOLVE-TIMES-NZ" / "templates" / "times.run.template"
 CPLEX_OPTIONS_TEMPLATE = REPOSITORY_ROOT / "SOLVE-TIMES-NZ" / "templates" / "cplex.opt"
@@ -73,15 +74,46 @@ def _string_list(value: Any, field: str, source: Path) -> list[str]:
     return value
 
 
-def _load_manifest(path: Path) -> dict[str, Any]:
-    manifest = read_toml(path)
+def _load_cases(cases_dir: Path) -> dict[str, tuple[Path, dict[str, Any]]]:
+    cases = {}
+    for path in sorted(cases_dir.glob("*.toml")):
+        definitions = read_toml(path).get("cases")
+        if not isinstance(definitions, dict):
+            raise CaseConfigurationError(f"{path}: expected a [cases] table")
+        for name, manifest in definitions.items():
+            if not name or not isinstance(manifest, dict):
+                raise CaseConfigurationError(
+                    f"{path}: invalid case definition {name!r}"
+                )
+            if name in cases:
+                raise CaseConfigurationError(
+                    f"Duplicate case {name!r} in {cases[name][0]} and {path}"
+                )
+            cases[name] = (path, manifest)
+    if not cases:
+        raise CaseConfigurationError(f"No cases defined in {cases_dir}")
+    return cases
+
+
+def _resolve_manifest(
+    cases: dict[str, tuple[Path, dict[str, Any]]],
+    name: str,
+    ancestry: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    if name in ancestry:
+        chain = " -> ".join((*ancestry, name))
+        raise CaseConfigurationError(f"Case inheritance cycle: {chain}")
+    path, manifest = cases[name]
     parent = manifest.get("extends")
     if parent is None:
         return manifest
     if not isinstance(parent, str):
-        raise CaseConfigurationError(f"{path}: extends must be a filename")
-    base_path = (path.parent / parent).resolve()
-    base = _load_manifest(base_path)
+        raise CaseConfigurationError(f"{path}: {name!r} extends must be a case name")
+    if parent not in cases:
+        raise CaseConfigurationError(
+            f"{path}: case {name!r} extends unknown case {parent!r}"
+        )
+    base = _resolve_manifest(cases, parent, (*ancestry, name))
     merged = dict(base)
     for key, value in manifest.items():
         if key not in {
@@ -92,7 +124,7 @@ def _load_manifest(path: Path) -> dict[str, Any]:
             "extends",
         }:
             merged[key] = value
-    groups = _string_list(base.get("groups", []), "groups", base_path)
+    groups = _string_list(base.get("groups", []), "groups", cases[parent][0])
     removed = set(
         _string_list(manifest.get("remove_groups", []), "remove_groups", path)
     )
@@ -101,10 +133,10 @@ def _load_manifest(path: Path) -> dict[str, Any]:
     if "groups" in manifest:
         groups = _string_list(manifest["groups"], "groups", path)
     merged["groups"] = groups
-    merged["add_files"] = _string_list(manifest.get("add_files", []), "add_files", path)
-    merged["remove_files"] = _string_list(
-        manifest.get("remove_files", []), "remove_files", path
-    )
+    for field in ("add_files", "remove_files"):
+        merged[field] = _string_list(
+            base.get(field, []), field, cases[parent][0]
+        ) + _string_list(manifest.get(field, []), field, path)
     return merged
 
 
@@ -176,32 +208,32 @@ def _workbook_sort_key(path: Path) -> tuple[int, str, str]:
 
 
 def resolve_case(
-    manifest_path: Path,
+    name: str,
     input_root: Path = DEFAULT_INPUT_ROOT,
     groups_path: Path | None = None,
+    *,
+    cases_dir: Path = DEFAULT_CASES_DIR,
 ) -> ResolvedCase:
-    """Resolve a case manifest to a de-duplicated, globally ordered workbook list."""
-    manifest_path = manifest_path.resolve()
+    """Resolve a named case to a de-duplicated, globally ordered workbook list."""
+    cases_dir = cases_dir.resolve()
+    cases = _load_cases(cases_dir)
+    manifests = {key: _resolve_manifest(cases, key) for key in cases}
+    if name not in manifests:
+        raise CaseConfigurationError(f"Unknown case {name!r} in {cases_dir}")
+    manifest_path = cases[name][0]
+    manifest = manifests[name]
     input_root = input_root.resolve()
     if not input_root.is_dir():
         raise CaseConfigurationError(
             f"Input root does not exist: {input_root}. "
             "Run PREPARE-TIMES-NZ first or pass --input-root."
         )
-    manifest = _load_manifest(manifest_path)
-    name = manifest.get("name")
-    if not isinstance(name, str) or not name:
-        raise CaseConfigurationError(
-            f"{manifest_path}: name must be a non-empty string"
-        )
     selected_groups = _string_list(manifest.get("groups", []), "groups", manifest_path)
     if not selected_groups:
         raise CaseConfigurationError(
             f"{manifest_path}: select at least one input group"
         )
-    groups_path = (
-        groups_path or manifest_path.parents[1] / "config" / "input-groups.toml"
-    )
+    groups_path = groups_path or cases_dir.parent / "input-groups.toml"
     group_data = read_toml(groups_path).get("groups")
     if not isinstance(group_data, dict):
         raise CaseConfigurationError(f"{groups_path}: expected a [groups] table")
@@ -234,13 +266,12 @@ def resolve_case(
         raise CaseConfigurationError(
             f"Unsupported workbook type(s): {', '.join(map(str, unsupported))}"
         )
-    ordered_files = tuple(sorted(unique_files, key=_workbook_sort_key))
     return ResolvedCase(
         manifest_path,
         name,
         input_root,
         tuple(selected_groups),
-        ordered_files,
+        tuple(sorted(unique_files, key=_workbook_sort_key)),
         manifest,
     )
 
