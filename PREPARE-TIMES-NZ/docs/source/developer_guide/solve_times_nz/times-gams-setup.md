@@ -46,6 +46,7 @@ executor = "windows_times_v483"
 An executor is the local binding that supplies GAMS, TIMES source, and a
 staging directory on one machine. It is possible to define multiple executors for different cases. Because these may rely on machine-specific filepaths, they are deliberately ignored by git. 
 
+(configure-your-executors)=
 ### Configure your executors
 
 You must create `solve.local.toml` in the `config/` directory, and define your executors there. This will identify the relevant locations for the pipeline to find your machine's GAMS installation and TIMES source code.

@@ -29,7 +29,8 @@ This update removed manual Veda-based workflow steps and fully automated the pip
 
 **Other model changes** 
 - Set Ballance to provisional exogenous closure pathway, with an earlier closure. 
-- Updated MBIE gas and balance data, GIC consumption data, and EEUD stationary to 2025 data. 
+- Updated MBIE gas and balance data, GIC consumption data, and EEUD stationary to 2025 data.
+- Updated oil price pathways to IEA WEO 2026 data.  
 
 **Technical changes** 
 

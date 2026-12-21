@@ -6,5 +6,4 @@ Supporting guidance that does not belong to a specific model module.
 :maxdepth: 1
 
 documentation-maintenance
-github-flow
 ```
