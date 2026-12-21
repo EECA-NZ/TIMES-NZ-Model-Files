@@ -69,6 +69,24 @@ def test_sensitivity_inherits_across_files_and_swaps_workbook(tmp_path: Path) ->
     assert [path.name for path in case.files] == ["VT_Base.xlsx", "Scen_Shift.xlsx"]
 
 
+def test_nested_sensitivity_keeps_inherited_workbook_overrides(tmp_path: Path) -> None:
+    input_root, _, cases_dir = _configuration(tmp_path)
+    _write(input_root / "SuppXLS/Scen_Extra.xlsx", "workbook")
+    _write(
+        cases_dir / "sensitivities.toml",
+        '[cases.sensitivity]\nextends = "steady"\n'
+        'remove_files = ["SuppXLS/Scen_Steady.xlsx"]\n'
+        'add_files = ["SuppXLS/Scen_Shift.xlsx"]\n\n'
+        '[cases.nested]\nextends = "sensitivity"\n'
+        'remove_files = ["VT_Base.xlsx"]\n'
+        'add_files = ["SuppXLS/Scen_Extra.xlsx"]\n',
+    )
+
+    case = resolve_case("nested", input_root, cases_dir=cases_dir)
+
+    assert [path.name for path in case.files] == ["Scen_Extra.xlsx", "Scen_Shift.xlsx"]
+
+
 def test_resolve_rejects_duplicate_case_across_files(tmp_path: Path) -> None:
     input_root, _, cases_dir = _configuration(tmp_path)
     _write(cases_dir / "other.toml", '[cases.steady]\ngroups = ["shift"]\n')

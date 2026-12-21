@@ -133,10 +133,10 @@ def _resolve_manifest(
     if "groups" in manifest:
         groups = _string_list(manifest["groups"], "groups", path)
     merged["groups"] = groups
-    merged["add_files"] = _string_list(manifest.get("add_files", []), "add_files", path)
-    merged["remove_files"] = _string_list(
-        manifest.get("remove_files", []), "remove_files", path
-    )
+    for field in ("add_files", "remove_files"):
+        merged[field] = _string_list(
+            base.get(field, []), field, cases[parent][0]
+        ) + _string_list(manifest.get(field, []), field, path)
     return merged
 
 
